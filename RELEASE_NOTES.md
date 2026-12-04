@@ -138,7 +138,19 @@ Thanks for checking out my mod, and I hope you enjoy it!
 
 ---
 
-## Changes — 3.0 (build 2026110602)
+## Changes — 3.0 (build 2026120401)
+
+- Restored mouse flight, automatic Expert controls, camera settings, and ultrawide and triple-monitor support for Steam game version 1.02.000.
+- Updated the optional Korean campaign translation for the new game files. Enable ACE8 Mod Loader 1.3.1 before turning translation on.
+- Install over the previous build to keep your settings and selected modules.
+
+### 변경 내용 — 3.0 (빌드 2026120401)
+
+- Steam 게임 1.02.000에서 마우스 조종, Expert 자동 적용, 카메라, 울트라와이드·트리플 모니터 지원을 복구했습니다.
+- 선택형 캠페인 한국어 자막을 새 게임 파일에 맞췄습니다. 번역을 켜기 전에 ACE8 Mod Loader 1.3.1을 설치·활성화해 주세요.
+- 기존 설치에 덮어쓰면 설정과 선택한 기능이 유지됩니다.
+
+## Previous changes — 3.0 (build 2026110602)
 
 - Fixed mouse flight and the aim circle being unavailable on normal offline aircraft after automatic Expert-mode support was added.
 - Expert control checks now use the local aircraft's actual ownership. An optional network reference is not required.

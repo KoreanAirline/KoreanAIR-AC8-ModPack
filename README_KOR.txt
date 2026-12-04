@@ -1,5 +1,5 @@
-KoreanAIR_AC8_ModPack_3.0
-한국어 사용 안내 — 빌드 2026110602
+﻿KoreanAIR_AC8_ModPack_3.0
+한국어 사용 안내 — 빌드 2026120401
 
 설치와 실행
 

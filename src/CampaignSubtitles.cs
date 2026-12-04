@@ -33,22 +33,39 @@ public static class CampaignSubtitles {
   internal long Offset;internal int Size,Seed;internal string BodyHash,PlainHash,Sha1;
   internal Entry(long offset,int size,int seed,string body,string plain,string sha1){Offset=offset;Size=size;Seed=seed;BodyHash=body;PlainHash=plain;Sha1=sha1;}
  }
+ sealed class StockBuild {
+  internal readonly Archive[] Archives;
+  internal readonly Entry English,Korean,Keys;
+  internal readonly int Strings,KeyCount;
+  internal StockBuild(Archive[] archives,Entry english,Entry korean,Entry keys,int strings,int keyCount){
+   Archives=archives;English=english;Korean=korean;Keys=keys;Strings=strings;KeyCount=keyCount;
+  }
+ }
  const int MaxPlain=16*1024*1024,MaxPatch=4*1024*1024,MaxStrings=200000;
  static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
- static readonly Archive[] Archives={
+ static readonly StockBuild NovemberStock=new StockBuild(new Archive[]{
   new Archive("pakchunk0-Windows.pak",10116334081L,10111561716L,1926608,"5f726576f7a4099420308d1d885399aec38dbe4bab070b85caa7f637eecb2ae4","8b100b9424058fb6b9c0bb6295707fef2508bb129f87a50ba9932238e583e4ce"),
   new Archive("pakchunk10-Windows.pak",11210597483L,11209865806L,702624,"fda44d8547c1899ee00345cceae9f3539fb80254c2ddf6475e9a407536c88097","0baba25226ffd6df7263455e75f6ecdc4646f5343e55f3a127856d67351bc6c2"),
-  new Archive("pakchunk20-Windows.pak",21597956392L,21596562331L,1376224,"34d70ae576d179ed5f40673634f02fe720a5ffb99fd44cad3c382d4abe80a4d3","bee5031169e1623079ebb13be278ea0b5116c59fc761c712b9aba5ca168ff801")};
- static readonly Entry English=new Entry(35348480,483074,1,"6d95e30242309ad30534df8b529818e6377823144bbb4b07b6b7c4a3af57b857","1c96ab842dac35ec5ba019da343eaf1623f591938f55cb96b048c5bf78c9d6da","1258c2f6c22b581bf339d69ca254cbd456aeca8b");
- static readonly Entry Korean=new Entry(38029312,471360,6,"fe024865afda982afd3e048739757fc266a141d0a55a425f79b52af87fbc5c1e","6ecb5109c943fdc90bcefe5098025a8b8d0ab32aa5b7b0646012e383c827bc5f","aec15faed5c492676af4bc50cb922108c065145b");
- static readonly Entry Keys=new Entry(36319232,178361,0,"9f5cd813f2986d980903a9cd91a98f54b41334ec58ea045ccf9c268ce4a28535","ddcc1da29c648733744b1b1bf9e0d0c8d8c36c10ff36424174bef8324e933663","57bae5c0a8b5479828b80ac45bd3834529eef423");
+  new Archive("pakchunk20-Windows.pak",21597956392L,21596562331L,1376224,"34d70ae576d179ed5f40673634f02fe720a5ffb99fd44cad3c382d4abe80a4d3","bee5031169e1623079ebb13be278ea0b5116c59fc761c712b9aba5ca168ff801")},
+  new Entry(35348480,483074,1,"6d95e30242309ad30534df8b529818e6377823144bbb4b07b6b7c4a3af57b857","1c96ab842dac35ec5ba019da343eaf1623f591938f55cb96b048c5bf78c9d6da","1258c2f6c22b581bf339d69ca254cbd456aeca8b"),
+  new Entry(38029312,471360,6,"fe024865afda982afd3e048739757fc266a141d0a55a425f79b52af87fbc5c1e","6ecb5109c943fdc90bcefe5098025a8b8d0ab32aa5b7b0646012e383c827bc5f","aec15faed5c492676af4bc50cb922108c065145b"),
+  new Entry(36319232,178361,0,"9f5cd813f2986d980903a9cd91a98f54b41334ec58ea045ccf9c268ce4a28535","ddcc1da29c648733744b1b1bf9e0d0c8d8c36c10ff36424174bef8324e933663","57bae5c0a8b5479828b80ac45bd3834529eef423"),
+  46594,44746);
+ static readonly StockBuild DecemberStock=new StockBuild(new Archive[]{
+  new Archive("pakchunk0-Windows.pak",10159463873L,10154688500L,1929488,"a39711ba94597e42e567fcb47530ab2233646771d2f856a5a4db0817ae2b4bf0","36755bfd5416fc8c0602828df94919b1e02fc9b9de660c99eb747c8b655c5b01"),
+  new Archive("pakchunk10-Windows.pak",11206933387L,11206201934L,702400,"3fd64188a5f69622c1ba04f71aaad947430644a50a2ccc90a5210c4173ae3093","09a586a42343a9d9979cafb96794dd27aa6047bd4db0d32bbb269f140bc99fc4"),
+  new Archive("pakchunk20-Windows.pak",21597956392L,21596562331L,1376224,"34d70ae576d179ed5f40673634f02fe720a5ffb99fd44cad3c382d4abe80a4d3","bee5031169e1623079ebb13be278ea0b5116c59fc761c712b9aba5ca168ff801")},
+  new Entry(35403776,486074,1,"1695ff2cee9e8048d396f2ae2901674298512bb341770cf383032b003ca03d28","f73ffc86574515acd443a115b9b162842e615473ec9920725eeea864e1b58711","c98eb96597645bcc730831bf440778a0d675343e"),
+  new Entry(38103040,474816,6,"81a37cdab47aa4c177cfde1fe13ba224faa8401336dbce7fdfedb20b3333f12a","06f477b9288f00266521d8fa6cde9cef109fbe251beb6e552204a42f5b3a2b16","2eba9e18d8735798021077682076778387cbe9bd"),
+  new Entry(36382720,180205,0,"0fa9b18c4893c114aec44f3579662d1d9b8c4f05e49a40e24d8b9a2fc621a15e","438e1c2f73dd212c988f7b5a224511cbe285eccb646298c6c4e78f6e0925f4cf","94e693fcda6083e4ac1acc5d5c4e4aff57ed9509"),
+  46923,45073);
  static void Need(bool condition,string message){if(!condition)throw new InvalidDataException(message);}
  static string Hex(byte[] bytes){return BitConverter.ToString(bytes).Replace("-","").ToLowerInvariant();}
  static string Hash(byte[] bytes){using(var h=SHA256.Create())return Hex(h.ComputeHash(bytes));}
  static byte[] Sha1(byte[] bytes){using(var h=SHA1.Create())return h.ComputeHash(bytes);}
  static bool Equal(byte[] a,byte[] b){if(a.Length!=b.Length)return false;int x=0;for(int i=0;i<a.Length;i++)x|=a[i]^b[i];return x==0;}
  static byte[] Read(FileStream stream,long position,int count){Need(position>=0&&count>=0&&position<=stream.Length-count,"Invalid stock read bounds.");stream.Position=position;byte[] bytes=new byte[count];int done=0;while(done<count){int n=stream.Read(bytes,done,count-done);Need(n>0,"Truncated stock archive.");done+=n;}return bytes;}
- static FileStream[] OpenStock(string root){
+ static FileStream[] OpenStock(string root,out StockBuild profile){
   string folder=Path.Combine(Path.GetFullPath(root),"Game","Content","Paks");
   var found=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   foreach(string path in Directory.EnumerateFiles(folder,"pakchunk*-Windows.pak",SearchOption.TopDirectoryOnly)){
@@ -57,7 +74,16 @@ public static class CampaignSubtitles {
   }
   Need(found.Count==3,"Unrecognized official archive set; using original subtitles.");
   var streams=new FileStream[3];
-  try {for(int i=0;i<3;i++){Need(found.Contains(Archives[i].Name),"Unrecognized official archive set; using original subtitles.");streams[i]=new FileStream(Path.Combine(folder,Archives[i].Name),FileMode.Open,FileAccess.Read,FileShare.Read);VerifyArchive(streams[i],Archives[i]);}return streams;}
+  try {
+   for(int i=0;i<streams.Length;i++){
+    string name=NovemberStock.Archives[i].Name;
+    Need(found.Contains(name),"Unrecognized official archive set; using original subtitles.");
+    streams[i]=new FileStream(Path.Combine(folder,name),FileMode.Open,FileAccess.Read,FileShare.Read);
+   }
+   profile=streams[0].Length==DecemberStock.Archives[0].Length?DecemberStock:NovemberStock;
+   for(int i=0;i<streams.Length;i++)VerifyArchive(streams[i],profile.Archives[i]);
+   return streams;
+  }
   catch {foreach(var stream in streams)if(stream!=null)stream.Dispose();throw;}
  }
  static void VerifyArchive(FileStream stream,Archive spec){
@@ -71,23 +97,24 @@ public static class CampaignSubtitles {
   Need(Hash(Read(stream,offset,(int)size))==spec.IndexHash,"Stock archive index changed; using original subtitles.");
  }
  static void Close(FileStream[] streams){foreach(var stream in streams)stream.Dispose();}
- static string Identity(byte[] patch){
+ static string Identity(byte[] patch,StockBuild profile){
   Need(patch!=null&&patch.Length>18&&patch.Length<=MaxPatch,"Invalid campaign dialogue patch size.");
-  var text=new StringBuilder("current-stock-dialogue-v1|").Append(Hash(patch));foreach(var a in Archives)text.Append('|').Append(a.Name).Append('|').Append(a.IndexHash).Append('|').Append(a.FooterHash);return Hash(Utf8.GetBytes(text.ToString()));
+  var text=new StringBuilder("current-stock-dialogue-v1|").Append(Hash(patch));foreach(var a in profile.Archives)text.Append('|').Append(a.Name).Append('|').Append(a.IndexHash).Append('|').Append(a.FooterHash);return Hash(Utf8.GetBytes(text.ToString()));
  }
  public static string Fingerprint(string root,byte[] patchGzip){
 #if CAMPAIGN_SUBTITLES_TEST
   if(TestFingerprint!=null)return TestFingerprint(root,patchGzip);
 #endif
-  string value=Identity(patchGzip);var files=OpenStock(root);try{return value;}finally{Close(files);}}
+  StockBuild profile;var files=OpenStock(root,out profile);try{return Identity(patchGzip,profile);}finally{Close(files);}}
  public static Result Build(string root,byte[] patchGzip){
 #if CAMPAIGN_SUBTITLES_TEST
   if(TestBuild!=null)return TestBuild(root,patchGzip);
 #endif
-  string fingerprint=Identity(patchGzip);var rows=ParsePatch(patchGzip);var files=OpenStock(root);
+  StockBuild profile;var files=OpenStock(root,out profile);
   try {
-   var english=SplitTable(ReadDat(files[0],English));var korean=SplitTable(ReadDat(files[0],Korean));var keys=ParseKeys(ReadDat(files[0],Keys));
-   Need(english.Count==46594&&korean.Count==46594&&keys.Count==44746,"Current stock table identity differs.");
+   string fingerprint=Identity(patchGzip,profile);var rows=ParsePatch(patchGzip);
+   var english=SplitTable(ReadDat(files[0],profile.English));var korean=SplitTable(ReadDat(files[0],profile.Korean));var keys=ParseKeys(ReadDat(files[0],profile.Keys));
+   Need(english.Count==profile.Strings&&korean.Count==profile.Strings&&keys.Count==profile.KeyCount,"Current stock table identity differs.");
    var applied=Apply(english,korean,keys,rows);byte[] dat=EncodeDat(applied.Values);byte[] packed=Pack(dat);
    return new Result{Pak=packed,Fingerprint=fingerprint,Applied=applied.Applied,Changed=applied.Changed,Skipped=applied.Skipped,Status="Current stock subtitles with campaign dialogue translation ("+applied.Applied+" applied, "+applied.Skipped+" source changes preserved)."};
   }finally{Close(files);}

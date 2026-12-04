@@ -71,7 +71,8 @@ native_sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def verified_campaign_loader(distribution,identity):
     folder=distribution/'campaign-loader'
     verified=json.loads((folder/'build/loader_identity.json').read_text(encoding='utf-8'))
-    assert verified['passed'] and (verified['version'],verified['build'])==(identity['version'],identity['build']),'Rebuild the campaign loader for this release identity.'
+    expected_build=identity.get('standalone_campaign_loader_build',identity['build'])
+    assert verified['passed'] and (verified['version'],verified['build'])==(identity['version'],expected_build),'Standalone loader must match the retained verified artifact.'
     paths=[p for p in folder.iterdir()if p.is_file()and p.suffix in('.h','.cpp','.def','.cmd','.py')]
     paths.extend(p for p in (distribution/'runtime/src/vendor/minhook').rglob('*')if p.is_file()and p.suffix in('.h','.c'))
     current={p.relative_to(distribution).as_posix():native_sha(p)for p in sorted(paths)}
@@ -106,11 +107,6 @@ for f in runtime['ship_files']:
 for path in ['Game/Binaries/Win64/dwmapi.dll','Game/Binaries/Win64/override.txt','Game/Binaries/Win64/UE4SS/UE4SS.dll','Game/Binaries/Win64/UE4SS/UE4SS-settings.ini','Game/Binaries/Win64/UE4SS/UE4SS_SDK_Backends/UE4SS.json']:
     add(path,G/path,'runtime',path.endswith('UE4SS-settings.ini'))
 add('Game/Binaries/Win64/dinput8.dll',campaign_loader,'campaign')
-# Reviewed dialogue dictionary only; no historical full CP table is shipped.
-# Reviewed dialogue dictionary only; no historical full CP table is shipped.
-# Reviewed dialogue dictionary only; no historical full CP table is shipped.
-# Reviewed dialogue dictionary only; no historical full CP table is shipped.
-# Reviewed dialogue dictionary only; no historical full CP table is shipped.
 # Reviewed dialogue dictionary only; no historical full CP table is shipped.
 campaign_patch=D/'campaign-source/campaign-dialogue.json.gz'
 patch_manifest=json.loads((D/'campaign-source/campaign-dialogue.json.manifest.json').read_text(encoding='utf-8'))

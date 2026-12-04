@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 [assembly:System.Reflection.AssemblyVersion("3.0.0.0")]
 [assembly:System.Reflection.AssemblyFileVersion("3.0.0.0")]
-[assembly:System.Reflection.AssemblyInformationalVersion("3.0+b2026110602")]
+[assembly:System.Reflection.AssemblyInformationalVersion("3.0+b2026120401")]
 [assembly:System.Reflection.AssemblyProduct("KoreanAIR AC8 Mod Pack")]
 
 namespace KoreanAIR {
@@ -69,7 +69,7 @@ public sealed class PackWriteException : IOException {
 }
 public static class Core {
  public const string Brand="KoreanAIR_AC8_ModPack_3.0";
- public const long ReleaseBuild=2026110602;
+ public const long ReleaseBuild=2026120401;
  public const string Folder="KoreanAIR_AC8_ModPack";
  public const string Mod="Game/Binaries/Win64/UE4SS/Mods/AC8MouseAim/";
  public const string CampaignLoader="Game/Binaries/Win64/dinput8.dll";
@@ -192,9 +192,16 @@ public static class Core {
   string exe=Safe(root,"Game/Binaries/Win64/AceCombat8.exe"); if(!File.Exists(exe)||!File.Exists(Safe(root,"start_protected_game.exe"))) throw new Exception("Select the ACE COMBAT 8 game folder containing start_protected_game.exe.");
   using(var b=new BinaryReader(File.OpenRead(exe))) { if(b.ReadUInt16()!=0x5A4D) throw new Exception("Invalid game executable."); b.BaseStream.Position=0x3C; int pe=b.ReadInt32(); if(pe<64||pe>b.BaseStream.Length-120) throw new Exception("Invalid executable header."); b.BaseStream.Position=pe; if(b.ReadUInt32()!=0x4550||b.ReadUInt16()!=0x8664) throw new Exception("The 64-bit game is required."); b.BaseStream.Position=pe+24;if(b.ReadUInt16()!=0x20B)throw new Exception("The 64-bit game is required.");b.BaseStream.Position=pe+24+56;if(b.ReadUInt32()<0x1000)throw new Exception("Invalid executable header."); }
  }
- public static bool IsTestedGame(string root) {
-  try{VerifyGame(root);using(var b=new BinaryReader(File.OpenRead(Safe(root,"Game/Binaries/Win64/AceCombat8.exe")))){b.BaseStream.Position=0x3C;int pe=b.ReadInt32();b.BaseStream.Position=pe+8;uint timestamp=b.ReadUInt32();b.BaseStream.Position=pe+24+56;uint size=b.ReadUInt32();return timestamp==0x6AD2D0A7&&size==0x215A2000;}}catch{return false;}
+ static bool MatchesGameImage(string root,uint timestamp,uint imageSize) {
+  try{VerifyGame(root);using(var b=new BinaryReader(File.OpenRead(Safe(root,"Game/Binaries/Win64/AceCombat8.exe")))){b.BaseStream.Position=0x3C;int pe=b.ReadInt32();b.BaseStream.Position=pe+8;uint actualTimestamp=b.ReadUInt32();b.BaseStream.Position=pe+24+56;return actualTimestamp==timestamp&&b.ReadUInt32()==imageSize;}}catch{return false;}
  }
+ public static bool IsTestedGame(string root) {
+  return MatchesGameImage(root,0x6AD2D0A7,0x215A2000);
+ }
+ static bool RequiresSharedCampaignProvider(string root) {
+  return MatchesGameImage(root,0x6AF3D2BA,0x215F4000);
+ }
+ const string SharedCampaignRequired="Korean campaign subtitles on this game build require a compatible IoStoreLoaderMod. Enable it, then rerun Setup. Mouse and Screen can be installed separately.";
  public static string DetectGame() { string[] roots={@"E:\SteamLibrary\steamapps\common\ACE COMBAT 8",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),@"Steam\steamapps\common\ACE COMBAT 8")}; foreach(var p in roots) if(File.Exists(Path.Combine(p,"start_protected_game.exe"))) return p; try { var k=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam"); string steam=k==null?null:k.GetValue("SteamPath") as string; if(steam!=null) { string vdf=Path.Combine(steam,"steamapps","libraryfolders.vdf"); if(File.Exists(vdf)) foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vdf),"\"path\"\\s+\"([^\"]+)\"")) { string p=Path.Combine(m.Groups[1].Value.Replace("\\\\","\\"),@"steamapps\common\ACE COMBAT 8"); if(File.Exists(Path.Combine(p,"start_protected_game.exe"))) return p; } } } catch {} return ""; }
  static byte[] Entry(ZipArchive z,string name) { var e=z.GetEntry(name); if(e==null) throw new Exception("Missing payload file: "+name); using(var m=new MemoryStream()) { using(var f=e.Open()) f.CopyTo(m); return m.ToArray(); } }
  static bool Selected(string group,bool cp,bool mouse,bool display) { return group=="common" || (group=="campaign"&&cp) || (group=="runtime"&&(cp||mouse||display)); }
@@ -299,6 +306,7 @@ public static class Core {
   var loader=InspectCampaignLoader(root,old,next.campaignLoaderHash,next.legacyCampaignLoaderHash);
   var shared=InspectSharedLoader(root);
   if(cp&&shared.Present&&shared.Enabled&&!shared.CanProvideCampaign)throw new Exception(shared.Reason);
+  if(cp&&RequiresSharedCampaignProvider(root)&&!shared.CanProvideCampaign)throw new InvalidDataException(SharedCampaignRequired);
   if(cp&&shared.CanProvideCampaign) {
    // Exactly one PAK constructor hook owns mounting. The third-party loader
    // reads our own approved PAK in its normal recursively scanned directory.
@@ -550,6 +558,7 @@ public static class Core {
   var shared=InspectSharedLoader(root);
   if(s.sharedRuntime&&(!shared.Recognized||!shared.RuntimeCompatible))throw new Exception("The shared mod runtime changed. Existing files were preserved. Reinstall the compatible loader before launching.");
   if(s.campaign&&s.campaignProvider==SharedLoader.Provider&&!shared.CanProvideCampaign)throw new Exception(shared.Reason);
+  if(s.campaign&&s.campaignProvider!=SharedLoader.Provider&&RequiresSharedCampaignProvider(root))throw new InvalidDataException(SharedCampaignRequired);
   if(s.campaign&&s.campaignProvider!=SharedLoader.Provider&&shared.Present&&shared.Enabled)throw new Exception("Two campaign/mod loaders would hook the same game function. Close the game and rerun Setup to use one shared loader; existing mod files will be preserved.");
   foreach(var f in s.files.Where(x=>!x.mutable))if(!File.Exists(Safe(root,f.path))||HashFile(Safe(root,f.path))!=f.hash){
    if(hotas.KnownSharedRuntime&&HotasRuntimeHashes.ContainsKey(f.path))throw new Exception(HotasRuntimeRepair);
