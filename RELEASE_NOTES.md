@@ -138,7 +138,25 @@ Thanks for checking out my mod, and I hope you enjoy it!
 
 ---
 
-## Changes — 3.0 (build 2026120401)
+## Changes — 3.0 (build 2026120404)
+
+- Restored mouse head-look for the aircraft-mounted camera used in the Mission 1 prologue. The game must allow free look for mouse input to apply.
+
+### 변경 내용 — 3.0 (빌드 2026120403)
+
+- 미션 1 프롤로그의 기체 카메라에서 마우스로 고개를 돌릴 수 있게 했습니다. 게임에서 자유 시점을 허용하는 동안 적용됩니다.
+
+## Previous changes — 3.0 (build 2026120402)
+
+- Fixed the incorrect compatibility warning for Steam game version 1.02.000 and updated the launcher's change log.
+- Restored duplicate throttle binding detection for system saves with the new save data transfer status.
+
+### 변경 내용 — 3.0 (빌드 2026120402)
+
+- Steam 게임 1.02.000에서 잘못 표시되던 호환성 경고를 수정하고 런처의 업데이트 내역을 갱신했습니다.
+- 저장 데이터 이전 기록이 추가된 설정 파일에서도 가속·감속 키 중복을 안내합니다.
+
+## Previous changes — 3.0 (build 2026120401)
 
 - Restored mouse flight, automatic Expert controls, camera settings, and ultrawide and triple-monitor support for Steam game version 1.02.000.
 - Updated the optional Korean campaign translation for the new game files. Enable ACE8 Mod Loader 1.3.1 before turning translation on.

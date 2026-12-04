@@ -189,22 +189,12 @@ public static class UpdateCore {
  }
  public static string CurrentReleaseNotes(bool korean) {
   return korean?
-   "• 기능 설정을 바꿀 때 설치된 Setup을 직접 사용하며 임시 EXE 복사를 제거했습니다. 검증된 설치 캐시를 재사용하고 미공개 설치 파일에는 전체 ZIP 안내를 표시합니다. 백신 판정 해소를 보증하는 변경은 아닙니다.\r\n\r\n"+
-   "• 신규 설치의 캠페인 한국어 번역은 기본 OFF입니다. 직접 켠 경우에만 적용하며 자막 위치도 기본 배치로 시작합니다. 기존 사용자의 저장된 선택은 유지합니다.\r\n\r\n"+
-   "• 오래된 자막 표를 통째로 교체하던 문제를 수정했습니다. 현재 게임 원본에 캠페인 대사만 반영하고 메뉴·무장·파츠 문자열은 보존합니다.\r\n\r\n"+
-   "• 실행 전 자막 원본을 확인합니다. 확인되지 않은 업데이트에서는 이전 번역을 제외하고 원본 자막을 사용하며 안내합니다.\r\n\r\n"+
-   "• 설치된 버전·빌드와 업데이트 내역을 런처에서 확인할 수 있습니다.\r\n\r\n"+
-   "• 모니터 3대를 직접 선택하고 간격·해상도 차이를 포함한 전체 영역으로 확장할 수 있습니다. 표시할 영역과 배치 차이를 화면에서 확인할 수 있습니다.\r\n\r\n"+
-   "• 확인된 IoStoreLoaderMod와 로더를 공유하는 설치 경로를 추가했습니다. 다른 모드 파일과 로드 순서를 보존합니다.\r\n\r\n"+
-   "• 지원 게임 버전과 설치 파일은 적용 전에 검사합니다. 기체 추가 모드와 조합한 실제 비행 검증은 별도로 필요합니다.":
-   "• Module changes reuse the installed Setup without temporary EXE copies. Verified install caches are reused; unavailable files show complete-ZIP instructions. This does not certify antivirus clearance.\r\n\r\n"+
-   "• Korean campaign translation is OFF by default for new installs and applies only when explicitly selected. Subtitle layout starts native; updates preserve saved choices.\r\n\r\n"+
-   "• Replaced the obsolete full subtitle table with dialogue-only changes on current stock data. Menu, weapon and parts strings are preserved.\r\n\r\n"+
-   "• Pre-launch stock checks remove stale translation overlays after unsupported updates and use original subtitles with a notice.\r\n\r\n"+
-   "• The launcher shows the installed version/build, update transition and changes.\r\n\r\n"+
-   "• Select three displays and span their complete area, including gaps and different sizes. The launcher shows the game area and layout differences.\r\n\r\n"+
-   "• Added an installation path that shares the recognized IoStoreLoaderMod. Other mod files and load order are preserved.\r\n\r\n"+
-   "• Supported game versions and installed files are checked before applying changes. Actual flight with aircraft add-ons still needs separate verification.";
+   "• 미션 1 프롤로그에서 게임이 자유 시점을 허용할 때 기체 카메라가 마우스를 받도록 수정했습니다.\r\n\r\n"+
+   "• Steam 게임 1.02.000에서 런처가 잘못 표시하던 호환성 경고와 가속·감속 키 중복 안내 누락을 수정했습니다.\r\n\r\n"+
+   "• 1.02.000의 마우스 조종, Expert 자동 적용, 카메라, 울트라와이드·트리플 모니터를 지원합니다. 캠페인 한국어 번역에는 ACE8 Mod Loader 1.3.1이 필요합니다.":
+   "• Restored mouse head-look for the Mission 1 prologue aircraft camera while the game allows free look.\r\n\r\n"+
+   "• Fixed an incorrect launcher compatibility warning and missing duplicate throttle binding notice on Steam game version 1.02.000.\r\n\r\n"+
+   "• Supports mouse flight, automatic Expert controls, camera settings, and ultrawide and triple-monitor displays on 1.02.000. Optional Korean campaign translation requires ACE8 Mod Loader 1.3.1.";
  }
  public static UpdateManifest Parse(string json) {
   if(json==null||json.Length>65536)throw new InvalidDataException("Invalid update information.");

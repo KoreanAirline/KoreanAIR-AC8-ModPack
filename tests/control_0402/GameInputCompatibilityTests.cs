@@ -13,7 +13,7 @@ public static class GameInputCompatibilityTests {
  }
  sealed class Options {
   public string Up="LeftShift",Up2="None",Down="LeftControl",Down2="None",Combo="None",Combo2="None";
-  public bool Wide,Duplicate,WrongType,Missing,WrongFlags,DeepType;
+  public bool Wide,Duplicate,WrongType,Missing,WrongFlags,DeepType,TransferStatus,UnexpectedTail;
   public int SavedVersion=8;public string Class="/Script/Live.LiveSystemSaveGame";
  }
  static List<object> results=new List<object>();
@@ -47,6 +47,12 @@ public static class GameInputCompatibilityTests {
    Property(w,"bIsMouseEnable",new Kind("BoolProperty"),new byte[0],options.Wide,16);FString(w,"None",options.Wide);
    // Separate streams retain duplicate field names, as real System saves do.
    for(int i=1;i<8;i++){IntProperty(w,i==3||i==4?"ControlType":"ProbeField"+i,i,options.Wide);FString(w,"None",options.Wide);}
+   if(options.TransferStatus){
+    var statusType=new Kind("EnumProperty",new Kind("ELiveSaveDataTransferStatus",new Kind("/Script/Live")),new Kind("ByteProperty"));
+    Property(w,"SaveDataTransferStatus",statusType,StringValue("ELiveSaveDataTransferStatus::Declined",options.Wide),options.Wide,0);
+    FString(w,"None",options.Wide);
+   }
+   if(options.UnexpectedTail){IntProperty(w,"Unexpected",0,options.Wide);FString(w,"None",options.Wide);}
   });
   return Bytes(delegate(BinaryWriter w){
    w.Write(Encoding.ASCII.GetBytes("GVAS"));w.Write(3);w.Write(522);w.Write(1012);w.Write((ushort)5);w.Write((ushort)4);w.Write((ushort)3);w.Write(0);FString(w,"UE5",options.Wide);w.Write(3);w.Write(93);
@@ -78,6 +84,9 @@ public static class GameInputCompatibilityTests {
   Check("none_not_duplicate",new Options{Up="None",Up2="None",Down="None",Down2="None"},true,false,null);
   Check("up_down_shared_without_combo",new Options{Up="W",Down="W"},true,false,null);
   Check("utf16_header_names_and_values",new Options{Wide=true,Combo="LeftShift"},true,true,"LeftShift");
+  Check("transfer_status_stream",new Options{TransferStatus=true,Combo="LeftShift"},true,true,"LeftShift");
+  Check("unknown_extra_stream",new Options{UnexpectedTail=true},false,false,null);
+  Check("unknown_stream_after_transfer_status",new Options{TransferStatus=true,UnexpectedTail=true},false,false,null);
   Check("unknown_saved_version",new Options{SavedVersion=9,Combo="LeftShift"},false,false,null);
   Check("wrong_class",new Options{Class="/Script/Live.LiveCampaignSaveGame",Combo="LeftShift"},false,false,null);
   Check("duplicate_target_property",new Options{Duplicate=true,Combo="LeftShift"},false,false,null);

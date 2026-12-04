@@ -91,14 +91,14 @@ bool read_display_viewport_dimensions(int& w,int& h){w=h=0;if(!fixture_render_va
 void sync_window_cached_origin(void*,int,int){++cache_calls;}
 bool install_engine_span(){return true;}
 void __fastcall fixture_move(void*,int x,int y){++move_calls;ac8display::fixture_client.x=x;ac8display::fixture_client.y=y;}
-HMODULE fixture_module(const wchar_t*){return reinterpret_cast<HMODULE>(reinterpret_cast<uintptr_t>(&fixture_move)-0x1B44B10);}
+HMODULE fixture_module(const wchar_t*){return reinterpret_cast<HMODULE>(reinterpret_cast<uintptr_t>(&fixture_move)-0x1B4AEB0);}
 #define GetModuleHandleW fixture_module
 template<typename T>void put(void* at,T value){std::memcpy(at,&value,sizeof value);}
 void bind_owner(){
     const auto base=reinterpret_cast<uintptr_t>(fixture_module(nullptr));
-    put(fixture_viewport,base+0xBE7DDC8);
+    put(fixture_viewport,base+0xBE89EC8);
     put(fixture_scene.data()+0x508,reinterpret_cast<uintptr_t>(fixture_native));
-    put(fixture_native,base+0xB4CF6E0);
+    put(fixture_native,base+0xB4DBE40);
     put(static_cast<unsigned char*>(fixture_native)+0x28,fixture_owner);
 }
 '''

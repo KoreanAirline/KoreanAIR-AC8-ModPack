@@ -26,7 +26,7 @@ These are two components of one Setup installation. Mouse flight and display fea
 
 Mouse flight, screen and camera settings, and subtitle placement work without ACE8 Mod Loader. **For Korean campaign translation on game version 1.02.000, install and enable ACE8 Mod Loader 1.3.1 first.** Then switch on translation in KoreanAIR's **Subtitles** tab. Follow the loader setup steps below.
 
-Build `b2026120401` supports Steam 1.02.000. If KoreanAIR still shows a compatibility warning on this game version, confirm it to continue launching.
+If KoreanAIR shows a compatibility warning on Steam 1.02.000, check the build at the top of the launcher. Build `b2026120402` corrects the warning for this game version.
 
 ## Installing alongside ACE8 Mod Launcher
 

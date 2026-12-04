@@ -21,7 +21,7 @@ public static class GameInputCompatibility {
   public string SharedKey {get{return Conflict?Conflicts[0].Key:null;}}
  }
  public static string SystemPath {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BANDAI NAMCO Entertainment","ACE COMBAT 8","Saved","SaveGames","System.sav");}}
- const int MaxBytes=1024*1024,MaxStringCharacters=4096,MaxProperties=512,MaxStreams=8;
+ const int MaxBytes=1024*1024,MaxStringCharacters=4096,MaxProperties=512,SystemStreams=8;
  const uint ChecksumSeed=0x41916ebd;
  static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
  static readonly UnicodeEncoding Utf16=new UnicodeEncoding(false,false,true);
@@ -167,12 +167,20 @@ public static class GameInputCompatibility {
   Need(Leaf(checksum.Type,"UInt32Property")&&checksum.Size==4&&checksum.Flags==0,"Unsupported save checksum.");
   uint actual=new Reader(bytes,checksum.Start,checksum.Start+4).U32();Need(actual==Crc(bytes,packed.Start+4,packed.Size-4),"Save checksum mismatch.");
   var payload=new Reader(bytes,packed.Start+4,packed.Start+packed.Size);List<Property> controls=null;int streams=0;
-  while(payload.Position<payload.End){
-   Need(streams<MaxStreams,"Too many save property streams.");List<Property> fields=ReadStream(payload);bool hasKey=false;
+  while(payload.Position<payload.End&&streams<SystemStreams){
+   List<Property> fields=ReadStream(payload);bool hasKey=false;
    foreach(var field in fields)foreach(string name in KeyFields)if(field.Name==name)hasKey=true;
    if(hasKey){Need(controls==null&&streams==0,"Ambiguous controls stream.");controls=fields;}streams++;
   }
-  Need(payload.Position==payload.End&&streams==MaxStreams&&controls!=null,"Unsupported system data layout.");
+  Need(streams==SystemStreams&&controls!=null,"Unsupported system data layout.");
+  if(payload.Position<payload.End){
+   // Steam 1.02.000 can append a separate transfer-status stream to version 8.
+   var transfer=ReadStream(payload);
+   Need(transfer.Count==1&&transfer[0].Name=="SaveDataTransferStatus"&&transfer[0].Flags==0&&
+        transfer[0].Type.Name=="EnumProperty"&&Scoped(transfer[0].Type.Parameters[0],"ELiveSaveDataTransferStatus","/Script/Live"),
+        "Unsupported system transfer status.");
+  }
+  Need(payload.Position==payload.End,"Unsupported system data layout.");
   Property controlsVersion=Required(controls,"Version");Need(Leaf(controlsVersion.Type,"IntProperty")&&controlsVersion.Size==4&&controlsVersion.Flags==0&&IntValue(bytes,controlsVersion)==0,"Unsupported controls version.");
   var keys=new Property[KeyFields.Length];
   for(int i=0;i<keys.Length;i++){keys[i]=Required(controls,KeyFields[i]);Need(OptionsKey(keys[i].Type)&&keys[i].Flags==0&&KeyValue(keys[i].Value),"Unsupported throttle key.");}
