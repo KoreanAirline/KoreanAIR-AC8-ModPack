@@ -2,14 +2,17 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Windows.Forms;
 using KoreanAIR;
 
 partial class Launcher : Form {
+ const string ElevatedLaunch="--launch-elevated";
  string root; State state;
  readonly UiLanguage ui=new UiLanguage();
  readonly TabControl tabs=new LauncherTabs{Name="settingsTabs",Dock=DockStyle.Fill,Margin=new Padding(0)};
@@ -23,7 +26,16 @@ partial class Launcher : Form {
   try {
    string r=AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
    if(args.Length>0) {
-    if(args[0]=="--launch") Core.Launch(r);
+    if(args[0]=="--launch") return LaunchAsAdministrator(r)?0:1223;
+    else if(args[0]==ElevatedLaunch) {
+     if(args.Length!=2)throw new ArgumentException("Invalid command line.");
+     using(var identity=WindowsIdentity.GetCurrent()) {
+      VerifyElevatedLaunchIdentity(IsAdministrator(identity),identity.User.Value,args[1]);
+     }
+     var language=new UiLanguage();
+     ConfigureLaunchNotices(language,(text,icon)=>MessageBox.Show(text,Core.Brand,MessageBoxButtons.OK,icon));
+     Core.Launch(r);
+    }
     else if(args[0]=="--suspend") Core.Suspend(r,true);
     else if(args[0]=="--resume") Core.Suspend(r,false);
     else if(args[0]=="--verify") {
@@ -40,8 +52,29 @@ partial class Launcher : Form {
    Application.EnableVisualStyles();Application.Run(new Launcher(r));return 0;
   } catch(Exception ex) {
    try{File.WriteAllText(Path.Combine(Path.GetTempPath(),"KoreanAIR_AC8_Launcher_error.txt"),ex.ToString());}catch{}
-   if(args.Length==0)MessageBox.Show(new UiLanguage().Error(ex),Core.Brand,MessageBoxButtons.OK,MessageBoxIcon.Error);return 1;
+   if(args.Length==0||args[0]==ElevatedLaunch)MessageBox.Show(new UiLanguage().Error(ex),Core.Brand,MessageBoxButtons.OK,MessageBoxIcon.Error);return 1;
   }
+ }
+ static bool IsAdministrator(WindowsIdentity identity) { return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator); }
+ static void VerifyElevatedLaunchIdentity(bool administrator,string actualSid,string expectedSid) {
+  if(!administrator)throw new InvalidOperationException("Administrator approval is required to start the modded game.");
+  if(!String.Equals(actualSid,expectedSid,StringComparison.Ordinal))throw new InvalidOperationException("Approve administrator access using the Windows account that opened KoreanAIR. The game uses that account's saved data.");
+ }
+ static ProcessStartInfo ElevatedLaunchRequest(string launcher,string root,string userSid) {
+  return new ProcessStartInfo(launcher,ElevatedLaunch+" "+userSid){WorkingDirectory=root,UseShellExecute=true,Verb="runas"};
+ }
+ static bool LaunchAsAdministrator(string root) {
+  using(var identity=WindowsIdentity.GetCurrent()) {
+   if(IsAdministrator(identity)){Core.Launch(root);return true;}
+   if(Core.Running(root))throw new InvalidOperationException("ACE COMBAT 8 is already running.");
+   var request=ElevatedLaunchRequest(Application.ExecutablePath,root,identity.User.Value);
+   try {using(var launch=Process.Start(request))return true;}
+   catch(Win32Exception ex) {if(ex.NativeErrorCode==1223)return false;throw;}
+  }
+ }
+ static void ConfigureLaunchNotices(UiLanguage language,Action<string,MessageBoxIcon> dialog) {
+  Core.SubtitleFallbackNotice=details=>dialog(language.T("The current game subtitle data is not verified by this translation build. The previous translation archive has been removed and the game will use its original subtitles. Other selected modules remain enabled.\n\n","현재 게임의 자막 데이터는 이 번역 빌드에서 확인되지 않았습니다. 이전 번역 파일을 제외하고 게임 원본 자막으로 실행합니다. 선택한 다른 기능은 유지됩니다.\n\n")+details,MessageBoxIcon.Warning);
+  Core.InputCompatibilityNotice=key=>dialog(language.T("The saved game settings assign the same key to more than one throttle action. Acceleration and braking may be applied together.\n\nIn the game's key settings, keep Accelerate and Decelerate on separate keys (defaults: Left Shift / Left Ctrl), and clear any duplicate binding for 'Accelerate + Decelerate'.\n\nLaunch will continue without changing your settings.\nConflicting key: ","저장된 게임 설정에서 가속·감속 관련 동작에 같은 키가 지정돼 있습니다. 가속과 감속이 함께 입력될 수 있습니다.\n\n게임 안의 키 설정에서 가속과 감속은 서로 다른 키로 두고(기본: 왼쪽 Shift / 왼쪽 Ctrl), ‘가속+감속’의 중복 키 배정을 해제하세요.\n\n설정은 변경하지 않고 게임 실행을 계속합니다.\n중복된 키: ")+key,MessageBoxIcon.Warning);
  }
  public Launcher(string r) {
   UiWindow.SetBrandIcon(this);
@@ -49,8 +82,7 @@ partial class Launcher : Form {
   Text=Core.Brand;AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
   Font=new Font("Segoe UI",10);ClientSize=new Size(920,760);MinimumSize=new Size(800,610);StartPosition=FormStartPosition.CenterScreen;
   Dialog=(text,icon)=>MessageBox.Show(this,text,Core.Brand,MessageBoxButtons.OK,icon);
-  Core.SubtitleFallbackNotice=details=>Dialog(ui.T("The current game subtitle data is not verified by this translation build. The previous translation archive has been removed and the game will use its original subtitles. Other selected modules remain enabled.\n\n","현재 게임의 자막 데이터는 이 번역 빌드에서 확인되지 않았습니다. 이전 번역 파일을 제외하고 게임 원본 자막으로 실행합니다. 선택한 다른 기능은 유지됩니다.\n\n")+details,MessageBoxIcon.Warning);
-  Core.InputCompatibilityNotice=key=>Dialog(ui.T("The saved game settings assign the same key to more than one throttle action. Acceleration and braking may be applied together.\n\nIn the game's key settings, keep Accelerate and Decelerate on separate keys (defaults: Left Shift / Left Ctrl), and clear any duplicate binding for 'Accelerate + Decelerate'.\n\nLaunch will continue without changing your settings.\nConflicting key: ","저장된 게임 설정에서 가속·감속 관련 동작에 같은 키가 지정돼 있습니다. 가속과 감속이 함께 입력될 수 있습니다.\n\n게임 안의 키 설정에서 가속과 감속은 서로 다른 키로 두고(기본: 왼쪽 Shift / 왼쪽 Ctrl), ‘가속+감속’의 중복 키 배정을 해제하세요.\n\n설정은 변경하지 않고 게임 실행을 계속합니다.\n중복된 키: ")+key,MessageBoxIcon.Warning);
+  ConfigureLaunchNotices(ui,(text,icon)=>Dialog(text,icon));
   var layout=new TableLayoutPanel{Name="launcherLayout",Dock=DockStyle.Fill,Padding=new Padding(22),ColumnCount=1,RowCount=4};
   layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
   layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));Controls.Add(layout);
@@ -90,10 +122,14 @@ partial class Launcher : Form {
   var hero=Card(p);var ready=new Label{AutoSize=true,Font=new Font("Segoe UI",18,FontStyle.Bold),Margin=new Padding(0,0,0,8)};ui.Bind(ready,"Ready for takeoff","출격 준비 완료");Row(hero,ready);
   var installed=Paragraph(hero,"","");installed.Tag="accent";
   ui.Bind(installed,()=>ui.T("Installed: ","설치된 기능: ")+String.Join(" · ",new[]{state.campaign?ui.T("Korean subtitles","한국어 자막"):null,state.mouse?ui.T("Mouse flight","마우스 조종"):null,state.display?ui.T("Screen & camera","화면·카메라"):null}.Where(x=>x!=null)));
-  Paragraph(hero,"Open Steam before playing. This launch uses offline mode.","Steam을 켠 상태에서 실행하세요. 모드는 오프라인 플레이로 실행됩니다.");
+  Paragraph(hero,"Open Steam before playing. Approve the Windows administrator prompt to start the game with mods in offline mode.","Steam을 켠 상태에서 실행하세요. Windows 관리자 권한을 승인하면 모드를 적용해 오프라인으로 시작합니다.");
   if(state.mouse)Paragraph(hero,"Mouse flight automatically uses Expert controls, including starts from ACE8 Mod Launcher in Modded mode.","마우스 조종 사용 시 Expert 조작 방식을 자동 적용합니다. ACE8 Mod Launcher의 Modded 실행에도 적용됩니다.");
   if(!Core.IsTestedGame(root))Paragraph(hero,"This game update has not been verified with this mod build. Some features may not work until a mod update is available. Version numbers do not block installation or launch; native code checks still protect each feature.","현재 게임 업데이트는 이 모드 빌드에서 아직 검증하지 않았습니다. 모드 업데이트 전까지 일부 기능이 작동하지 않을 수 있습니다. 버전 번호 때문에 설치·실행을 막지는 않으며, 기능별 실제 코드 검사는 유지됩니다.");
-  var launch=Button(Actions(hero),"playMods","Play with selected mods","선택한 모드로 게임 실행",()=>{if(!Core.IsTestedGame(root))Dialog(ui.T("This game update has not been verified yet. Some mod features may not work until the mod is updated. Launch will continue; unmatched native functions are not modified.","아직 이 게임 업데이트에 맞춘 모드 검증이 끝나지 않았습니다. 업데이트 전까지 일부 모드 기능이 작동하지 않을 수 있습니다. 게임 실행은 계속하며, 실제 코드가 맞지 않는 기능은 적용하지 않습니다."),MessageBoxIcon.Warning);Core.Launch(root);Status("Game launch requested.","게임 실행을 요청했습니다.");RefreshMode();});launch.MinimumSize=new Size(260,48);launch.Font=new Font("Segoe UI",11,FontStyle.Bold);
+  var launch=Button(Actions(hero),"playMods","Play with selected mods","선택한 모드로 게임 실행",()=>{
+   if(!Core.IsTestedGame(root))Dialog(ui.T("This game update has not been verified yet. Some mod features may not work until the mod is updated. Launch will continue; unmatched native functions are not modified.","아직 이 게임 업데이트에 맞춘 모드 검증이 끝나지 않았습니다. 업데이트 전까지 일부 모드 기능이 작동하지 않을 수 있습니다. 게임 실행은 계속하며, 실제 코드가 맞지 않는 기능은 적용하지 않습니다."),MessageBoxIcon.Warning);
+   if(!LaunchAsAdministrator(root)){Status("Game launch canceled.","게임 실행을 취소했습니다.");return;}
+   Status("Game launch requested.","게임 실행을 요청했습니다.");RefreshMode();
+  });launch.MinimumSize=new Size(260,48);launch.Font=new Font("Segoe UI",11,FontStyle.Bold);
   var standard=Card(p);var heading=new Label{AutoSize=true,Font=new Font("Segoe UI",12,FontStyle.Bold),Margin=new Padding(0,0,0,8)};ui.Bind(heading,"Standard & online play","기본·온라인 플레이");Row(standard,heading);
   if(state.sharedRuntime)Paragraph(standard,"This installation shares a loader with other mods. This button disables only KoreanAIR controls, display and subtitles; the shared loader and other mods remain installed.\nUse your other mod manager to disable all mods before standard / online play.","다른 모드와 로더를 공유 중입니다. 아래 버튼은 KoreanAIR 조종·화면·자막만 끄며 공용 로더와 다른 모드는 보존합니다.\n기본·온라인 플레이 전에는 사용하는 모드 관리자에서 나머지 모드도 모두 꺼 주세요.");
   else Paragraph(standard,"For standard / online play, disable this pack before opening the game in Steam.\nThis removes this pack's loaders and subtitle archive from active game paths.","기본·온라인 플레이는 아래 버튼으로 모드를 끈 뒤 Steam에서 실행하세요.\n이 모드의 로더와 자막 파일을 게임이 읽는 위치에서 제외합니다.");

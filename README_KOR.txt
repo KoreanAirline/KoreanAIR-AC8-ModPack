@@ -1,5 +1,5 @@
 KoreanAIR_AC8_ModPack_3.0
-한국어 사용 안내 — 빌드 2026120404
+한국어 사용 안내 — 빌드 2026120702
 
 설치와 실행
 
@@ -8,8 +8,9 @@ KoreanAIR_AC8_ModPack_3.0
    KoreanAIR_AC8_ModPack_3.0_Setup.exe를 실행하세요. start_protected_game.exe가
    있는 게임 폴더를 지정하고 모듈을 선택한 뒤 설치 / 업데이트를 누르세요.
 3. 게임 폴더의 KoreanAIR_AC8_ModPack_3.0.exe를 실행하세요. Steam을 켜 둔 상태로
-   선택한 모드로 실행을 누르세요. 외부 ACE8 Mod Launcher와 함께 사용한다면
-   설정을 저장한 뒤 그 실행기의 Modded → Play modded로 시작해도 적용됩니다.
+   선택한 모드로 실행을 누르고, 같은 Windows 계정으로 관리자 권한을 승인하세요.
+   외부 ACE8 Mod Launcher와 함께 사용한다면 설정을 저장한 뒤 그 실행기의
+   Modded → Play modded로 시작해도 적용됩니다.
 
 설치 프로그램만 받은 경우에는 필요한 모드 파일을 검증하여 내려받습니다.
 검증된 설치 파일은 로컬 캐시에 보관해 기능을 변경할 때 재사용합니다. 설정 변경은

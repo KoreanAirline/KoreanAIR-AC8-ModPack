@@ -138,6 +138,16 @@ Thanks for checking out my mod, and I hope you enjoy it!
 
 ---
 
+## Changes — 3.0 (build 2026120702)
+
+- KoreanAIR now starts the game with Windows administrator rights after approval, so it can open saves that require those rights.
+- Fixed a startup timing issue that could prevent mouse flight from loading.
+
+## 변경 내용 — 3.0 (빌드 2026120702)
+
+- KoreanAIR에서 Windows 관리자 권한을 승인하면 게임을 관리자 권한으로 시작합니다. 해당 권한이 필요한 세이브도 열 수 있습니다.
+- 시작 시 마우스 조종이 간헐적으로 로드되지 않던 문제를 수정했습니다.
+
 ## Changes — 3.0 (build 2026120404)
 
 - Restored mouse head-look for the aircraft-mounted camera used in the Mission 1 prologue. The game must allow free look for mouse input to apply.

@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 [assembly:System.Reflection.AssemblyVersion("3.0.0.0")]
 [assembly:System.Reflection.AssemblyFileVersion("3.0.0.0")]
-[assembly:System.Reflection.AssemblyInformationalVersion("3.0+b2026120404")]
+[assembly:System.Reflection.AssemblyInformationalVersion("3.0+b2026120702")]
 [assembly:System.Reflection.AssemblyProduct("KoreanAIR AC8 Mod Pack")]
 
 namespace KoreanAIR {
@@ -69,7 +69,7 @@ public sealed class PackWriteException : IOException {
 }
 public static class Core {
  public const string Brand="KoreanAIR_AC8_ModPack_3.0";
- public const long ReleaseBuild=2026120404;
+ public const long ReleaseBuild=2026120702;
  public const string Folder="KoreanAIR_AC8_ModPack";
  public const string Mod="Game/Binaries/Win64/UE4SS/Mods/AC8MouseAim/";
  public const string CampaignLoader="Game/Binaries/Win64/dinput8.dll";
