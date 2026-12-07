@@ -1,5 +1,5 @@
 KoreanAIR_AC8_ModPack_3.0
-English user guide — build 2026120702
+English user guide — build 2026120703
 
 INSTALL AND PLAY
 

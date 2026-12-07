@@ -138,6 +138,14 @@ Thanks for checking out my mod, and I hope you enjoy it!
 
 ---
 
+## Changes — 3.0 (build 2026120703)
+
+- Restored DLSS Frame Generation after switching to triple-monitor span without NVIDIA Surround. Display timing can still vary between monitors.
+
+## 변경 내용 — 3.0 (빌드 2026120703)
+
+- NVIDIA Surround 없이 모니터 3대로 화면을 확장할 때 해상도 전환 후 DLSS 프레임 생성을 복구했습니다. 모니터별 표시 타이밍 차이는 남을 수 있습니다.
+
 ## Changes — 3.0 (build 2026120702)
 
 - KoreanAIR now starts the game with Windows administrator rights after approval, so it can open saves that require those rights.
