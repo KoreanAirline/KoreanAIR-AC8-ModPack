@@ -138,6 +138,14 @@ Thanks for checking out my mod, and I hope you enjoy it!
 
 ---
 
+## Changes — 3.1 (build 2026121001)
+
+- Added **Invert mouse aim Y axis** to the Controls tab. It is off by default.
+
+## 변경 내용 — 3.1 (빌드 2026121001)
+
+- 조종 탭에 **마우스 조준 Y축 반전**을 추가했습니다. 기본값은 꺼짐입니다.
+
 ## Changes — 3.0 (build 2026120703)
 
 - Restored DLSS Frame Generation after switching to triple-monitor span without NVIDIA Surround. Display timing can still vary between monitors.

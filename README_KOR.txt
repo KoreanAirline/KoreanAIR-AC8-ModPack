@@ -1,16 +1,19 @@
-KoreanAIR_AC8_ModPack_3.0
-한국어 사용 안내 — 빌드 2026120703
+KoreanAIR_AC8_ModPack_3.1
+한국어 사용 안내 — 빌드 2026121001
 
 설치와 실행
 
 1. 먼저 Steam에서 ACE COMBAT 8을 한 번 정상 실행한 뒤 게임을 종료하세요.
 2. ZIP 전체를 압축 해제하고 Payload.zip과 같은 폴더의
-   KoreanAIR_AC8_ModPack_3.0_Setup.exe를 실행하세요. start_protected_game.exe가
+   KoreanAIR_AC8_ModPack_3.1_Setup.exe를 실행하세요. start_protected_game.exe가
    있는 게임 폴더를 지정하고 모듈을 선택한 뒤 설치 / 업데이트를 누르세요.
-3. 게임 폴더의 KoreanAIR_AC8_ModPack_3.0.exe를 실행하세요. Steam을 켜 둔 상태로
+3. 게임 폴더의 KoreanAIR_AC8_ModPack_3.1.exe를 실행하세요. Steam을 켜 둔 상태로
    선택한 모드로 실행을 누르고, 같은 Windows 계정으로 관리자 권한을 승인하세요.
    외부 ACE8 Mod Launcher와 함께 사용한다면 설정을 저장한 뒤 그 실행기의
    Modded → Play modded로 시작해도 적용됩니다.
+
+조준원의 상하 움직임을 뒤집으려면 조종 탭의 마우스 조준 Y축 반전을 켜고
+조종·키 설정 저장을 누르세요. 기본값은 꺼짐입니다.
 
 설치 프로그램만 받은 경우에는 필요한 모드 파일을 검증하여 내려받습니다.
 검증된 설치 파일은 로컬 캐시에 보관해 기능을 변경할 때 재사용합니다. 설정 변경은
@@ -300,7 +303,7 @@ ON으로 두고 KoreanAIR 런처에서 설정합니다. 트리플 모니터도 �
 KoreanAIRCampaign: 선택형 한국어 번역 파일입니다. KoreanAIR의 자막 탭에서 켠 경우
 생성되며 번역 사용 중에는 ON으로 둡니다. 번역을 끄면 없어도 정상입니다.
 
-설정은 게임 폴더의 KoreanAIR_AC8_ModPack_3.0.exe에서 저장하세요. 게임은 이 런처의
+설정은 게임 폴더의 KoreanAIR_AC8_ModPack_3.1.exe에서 저장하세요. 게임은 이 런처의
 플레이 → 선택한 모드로 게임 실행이나 외부 ACE8 Mod Launcher의 Modded → Play modded
 중 원하는 방식으로 실행할 수 있습니다. 두 경로 모두 같은 저장 설정을 사용합니다.
 

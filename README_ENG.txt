@@ -1,16 +1,19 @@
-KoreanAIR_AC8_ModPack_3.0
-English user guide — build 2026120703
+KoreanAIR_AC8_ModPack_3.1
+English user guide — build 2026121001
 
 INSTALL AND PLAY
 
 1. Start ACE COMBAT 8 normally through Steam at least once, then close the game.
 2. Extract the complete ZIP, keeping Payload.zip beside the installer, then run
-   KoreanAIR_AC8_ModPack_3.0_Setup.exe. Select the game folder containing
+   KoreanAIR_AC8_ModPack_3.1_Setup.exe. Select the game folder containing
    start_protected_game.exe, then choose the modules and click Install / Update.
-3. Open KoreanAIR_AC8_ModPack_3.0.exe in the game folder. Keep Steam open and
+3. Open KoreanAIR_AC8_ModPack_3.1.exe in the game folder. Keep Steam open and
    choose Play with selected mods. Approve Windows administrator access using
    the same Windows account. With ACE8 Mod Launcher installed, you can also save
    settings here and start with its Modded → Play modded button.
+
+To reverse vertical mouse aim, enable Invert mouse aim Y axis on the Controls
+tab and click Save controls & keys. The option is off by default.
 
 The standalone installer downloads the matching verified mod files when needed.
 Verified install files are cached locally for later module changes. Settings
@@ -320,7 +323,7 @@ Keep it ON for these features, including triple displays. KoreanAIRCampaign is
 optional Korean translation: enable it in KoreanAIR's Subtitles tab and leave
 the generated entry ON. Its absence with translation OFF is normal.
 
-Configure settings in KoreanAIR_AC8_ModPack_3.0.exe in the game folder. Launch with
+Configure settings in KoreanAIR_AC8_ModPack_3.1.exe in the game folder. Launch with
 its Play → Play with selected mods, or external Modded → Play modded. Both read
 the same saved settings.
 

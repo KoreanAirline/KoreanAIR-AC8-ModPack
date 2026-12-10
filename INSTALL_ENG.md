@@ -18,11 +18,11 @@ These are two components of one Setup installation. Mouse flight and display fea
 ## Installing this pack on its own
 
 1. Close the game.
-2. Open the [latest release](https://github.com/KoreanAirline/KoreanAIR-AC8-ModPack/releases/latest), expand **Assets** and download `KoreanAIR_AC8_ModPack_3.0_Setup.exe`. It downloads the required installation files.
-3. For offline installation, download `KoreanAIR_AC8_ModPack_3.0.zip` from the same release, extract everything and run **the Setup EXE beside Payload.zip**. Do not extract Payload.zip. The Sources ZIP is not an installer.
+2. Open the [latest release](https://github.com/KoreanAirline/KoreanAIR-AC8-ModPack/releases/latest), expand **Assets** and download `KoreanAIR_AC8_ModPack_3.1_Setup.exe`. It downloads the required installation files.
+3. For offline installation, download `KoreanAIR_AC8_ModPack_3.1.zip` from the same release, extract everything and run **the Setup EXE beside Payload.zip**. Do not extract Payload.zip. The Sources ZIP is not an installer.
 4. Select the **ACE COMBAT 8 game folder** containing `start_protected_game.exe` and the `Game` folder. Do not select the inner Game or Win64 folder.
 5. Choose your features and select **Install / Update**. Korean translation is OFF by default for new installations.
-6. Open **`KoreanAIR_AC8_ModPack_3.0.exe` in the game folder**. Save your settings, then choose **Play → Play with selected mods** and approve the Windows administrator prompt using the same account. Keep Steam running and signed in.
+6. Open **`KoreanAIR_AC8_ModPack_3.1.exe` in the game folder**. Save your settings, then choose **Play → Play with selected mods** and approve the Windows administrator prompt using the same account. Keep Steam running and signed in.
 
 Mouse flight, screen and camera settings, and subtitle placement work without ACE8 Mod Loader. **For Korean campaign translation on game version 1.02.000, install and enable ACE8 Mod Loader 1.3.1 first.** Then switch on translation in KoreanAIR's **Subtitles** tab. Follow the loader setup steps below.
 
@@ -48,7 +48,7 @@ Close the game before these steps.
 5. For another author's aircraft/skin mod, use **Mods → Add mods…** with that mod's ZIP, or **Add folder…** with its extracted folder. Follow that mod's own requirements too.
 6. **Install KoreanAIR using the Setup procedure above.** If already installed, run Setup over the existing installation. Do not import this pack's EXE, distribution ZIP, Payload.zip or game folder into the external launcher.
 7. Reopen the external mod list. It lists `AC8MouseAim` and, if translation is enabled, `KoreanAIRCampaign` from their installed locations. Check they are ON. No manual registration is needed.
-8. **Open `KoreanAIR_AC8_ModPack_3.0.exe` in the game folder and save your settings.** Then use external **Modded → Play modded**, or KoreanAIR's **Play → Play with selected mods**. Both use the same saved settings.
+8. **Open `KoreanAIR_AC8_ModPack_3.1.exe` in the game folder and save your settings.** Then use external **Modded → Play modded**, or KoreanAIR's **Play → Play with selected mods**. Both use the same saved settings.
 
 Open KoreanAIR when you want to change settings. For daily play, external **Modded → Play modded** uses those saved settings and other enabled mods. **After a game update, Korean translation users should start once from KoreanAIR or update through Setup to check the current stock subtitles.** External Play does not run KoreanAIR's subtitle refresh or duplicate-key notice.
 

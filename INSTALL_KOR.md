@@ -18,11 +18,11 @@
 ## 우리 모드팩만 설치하는 경우
 
 1. 게임을 종료합니다.
-2. [최신 릴리즈](https://github.com/KoreanAirline/KoreanAIR-AC8-ModPack/releases/latest)의 **Assets**에서 `KoreanAIR_AC8_ModPack_3.0_Setup.exe`를 받습니다. 실행하면 필요한 설치 파일을 내려받습니다.
-3. 다운로드 없이 설치하려면 같은 릴리즈의 `KoreanAIR_AC8_ModPack_3.0.zip` 전체를 받고 압축을 풉니다. 그 안의 **Setup EXE와 Payload.zip을 나란히 둔 채 Setup을 실행**하세요. `Payload.zip`은 따로 풀지 않습니다. Sources ZIP은 설치용이 아닙니다.
+2. [최신 릴리즈](https://github.com/KoreanAirline/KoreanAIR-AC8-ModPack/releases/latest)의 **Assets**에서 `KoreanAIR_AC8_ModPack_3.1_Setup.exe`를 받습니다. 실행하면 필요한 설치 파일을 내려받습니다.
+3. 다운로드 없이 설치하려면 같은 릴리즈의 `KoreanAIR_AC8_ModPack_3.1.zip` 전체를 받고 압축을 풉니다. 그 안의 **Setup EXE와 Payload.zip을 나란히 둔 채 Setup을 실행**하세요. `Payload.zip`은 따로 풀지 않습니다. Sources ZIP은 설치용이 아닙니다.
 4. 설치 창에서 `start_protected_game.exe`와 `Game` 폴더가 들어 있는 **ACE COMBAT 8 게임 폴더**를 선택합니다. `Game`이나 `Win64` 하위 폴더를 선택하지 않습니다.
 5. 원하는 기능을 선택하고 **설치·업데이트**를 누릅니다. 신규 설치의 한국어 번역은 기본 OFF입니다.
-6. 게임 폴더에 설치된 **`KoreanAIR_AC8_ModPack_3.0.exe`**를 엽니다. 설정을 저장하고 **플레이 → 선택한 모드로 게임 실행**을 누른 뒤 같은 Windows 계정으로 관리자 권한을 승인하세요. Steam은 로그인된 상태로 두세요.
+6. 게임 폴더에 설치된 **`KoreanAIR_AC8_ModPack_3.1.exe`**를 엽니다. 설정을 저장하고 **플레이 → 선택한 모드로 게임 실행**을 누른 뒤 같은 Windows 계정으로 관리자 권한을 승인하세요. Steam은 로그인된 상태로 두세요.
 
 마우스 조종, 화면·카메라, 자막 위치만 쓴다면 ACE8 Mod Loader를 설치할 필요는 없습니다. **게임 1.02.000에서 캠페인 한국어 번역을 쓸 경우 ACE8 Mod Loader 1.3.1을 먼저 설치·활성화하세요.** 그다음 KoreanAIR의 **자막** 탭에서 번역을 켜세요. 로더 설치 순서는 바로 아래에 있습니다.
 
@@ -48,7 +48,7 @@ Steam 1.02.000에서 호환성 경고가 뜨면 런처 상단의 빌드를 확�
 5. 다른 제작자의 기체·스킨 모드는 외부 런처의 **Mods → Add mods…**에 그 모드 ZIP을 넣거나, **Add folder…**로 압축을 푼 그 모드 폴더를 선택합니다. 해당 모드 제작자의 필수 모드·설치 지침도 따르세요.
 6. **우리 모드팩은 위의 Setup 설치 절차로 설치합니다.** 이미 설치했다면 기존 설치 위에 Setup을 실행합니다. 외부 런처에 우리 EXE·전체 배포 ZIP·Payload.zip·게임 폴더를 추가하지 않습니다.
 7. 외부 런처의 목록을 새로 열면 설치된 `AC8MouseAim`과, 번역을 켠 경우 `KoreanAIRCampaign`이 표시됩니다. 각각 ON인지 확인합니다. 별도의 수동 등록은 필요 없습니다.
-8. **게임 폴더의 `KoreanAIR_AC8_ModPack_3.0.exe`에서 원하는 설정을 저장합니다.** 이후 외부 런처에서 **Modded → Play modded**로 실행하거나, KoreanAIR의 **플레이 → 선택한 모드로 게임 실행**을 눌러도 같은 저장 설정이 적용됩니다.
+8. **게임 폴더의 `KoreanAIR_AC8_ModPack_3.1.exe`에서 원하는 설정을 저장합니다.** 이후 외부 런처에서 **Modded → Play modded**로 실행하거나, KoreanAIR의 **플레이 → 선택한 모드로 게임 실행**을 눌러도 같은 저장 설정이 적용됩니다.
 
 평소에는 설정을 바꿀 때만 KoreanAIR를 열어 저장하면 됩니다. 외부 런처의 **Modded → Play modded**에서도 저장한 설정과 활성화된 다른 모드를 함께 사용합니다. **게임 업데이트 후 한국어 번역을 쓴다면 KoreanAIR에서 한 번 실행하거나 Setup을 업데이트해 현재 원본 자막을 검사하세요.** 외부 Play는 KoreanAIR의 자막 갱신과 키 중복 안내를 실행하지 않습니다.
 

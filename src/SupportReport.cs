@@ -157,7 +157,7 @@ public static class SupportReport {
   else if(section=="diagnostics")keys="enabled support support_token";
   else if(section=="display")keys="span span_bounds fov distance height enabled left_monitor center_monitor right_monitor";
   else if(section=="subtitles")keys="position";
-  else if(section=="control")keys="sensitivity roll_gain pitch_gain yaw_gain turn_pull max_bank smoothing roll_damping pitch_damping yaw_damping dead_zone pitch_sign roll_sign yaw_sign horizontal_fov vertical_fov pitch_slot roll_slot look_sensitivity bank_limit response native_response_sync";
+  else if(section=="control")keys="sensitivity roll_gain pitch_gain yaw_gain turn_pull max_bank smoothing roll_damping pitch_damping yaw_damping dead_zone pitch_sign roll_sign yaw_sign horizontal_fov vertical_fov pitch_slot roll_slot look_sensitivity invert_aim_y bank_limit response native_response_sync";
   else if(section=="hud")keys="aim_style heading_style aim_size heading_size aim_color heading_color line_width outline outline_width outline_color opacity";
   else if(section=="keys")keys="free_look hud_toggle steering_toggle recenter reload zoom";
   else if(section=="zoom")keys="enabled ratio";
