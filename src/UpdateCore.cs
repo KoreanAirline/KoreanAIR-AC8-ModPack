@@ -189,12 +189,8 @@ public static class UpdateCore {
  }
  public static string CurrentReleaseNotes(bool korean) {
   return korean?
-   "• 미션 1 프롤로그에서 게임이 자유 시점을 허용할 때 기체 카메라가 마우스를 받도록 수정했습니다.\r\n\r\n"+
-   "• Steam 게임 1.02.000에서 런처가 잘못 표시하던 호환성 경고와 가속·감속 키 중복 안내 누락을 수정했습니다.\r\n\r\n"+
-   "• 1.02.000의 마우스 조종, Expert 자동 적용, 카메라, 울트라와이드·트리플 모니터를 지원합니다. 캠페인 한국어 번역에는 ACE8 Mod Loader 1.3.1이 필요합니다.":
-   "• Restored mouse head-look for the Mission 1 prologue aircraft camera while the game allows free look.\r\n\r\n"+
-   "• Fixed an incorrect launcher compatibility warning and missing duplicate throttle binding notice on Steam game version 1.02.000.\r\n\r\n"+
-   "• Supports mouse flight, automatic Expert controls, camera settings, and ultrawide and triple-monitor displays on 1.02.000. Optional Korean campaign translation requires ACE8 Mod Loader 1.3.1.";
+   "Steam 빌드 27079173에 맞춰 마우스 조종, Expert 자동 적용, 시네마틱 시점과 화면 확장 기능을 수정했습니다.":
+   "Updated mouse flight, automatic Expert controls, cinematic head-look and multi-monitor support for Steam build 27079173.";
  }
  public static UpdateManifest Parse(string json) {
   if(json==null||json.Length>65536)throw new InvalidDataException("Invalid update information.");

@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 [assembly:System.Reflection.AssemblyVersion("3.1.0.0")]
 [assembly:System.Reflection.AssemblyFileVersion("3.1.0.0")]
-[assembly:System.Reflection.AssemblyInformationalVersion("3.1+b2026121001")]
+[assembly:System.Reflection.AssemblyInformationalVersion("3.1+b2026121801")]
 [assembly:System.Reflection.AssemblyProduct("KoreanAIR AC8 Mod Pack")]
 
 namespace KoreanAIR {
@@ -69,7 +69,7 @@ public sealed class PackWriteException : IOException {
 }
 public static class Core {
  public const string Brand="KoreanAIR_AC8_ModPack_3.1";
- public const long ReleaseBuild=2026121001;
+ public const long ReleaseBuild=2026121801;
  public const string Folder="KoreanAIR_AC8_ModPack";
  public const string Mod="Game/Binaries/Win64/UE4SS/Mods/AC8MouseAim/";
  public const string CampaignLoader="Game/Binaries/Win64/dinput8.dll";
@@ -195,12 +195,12 @@ public static class Core {
  static bool MatchesGameImage(string root,uint timestamp,uint imageSize) {
   try{VerifyGame(root);using(var b=new BinaryReader(File.OpenRead(Safe(root,"Game/Binaries/Win64/AceCombat8.exe")))){b.BaseStream.Position=0x3C;int pe=b.ReadInt32();b.BaseStream.Position=pe+8;uint actualTimestamp=b.ReadUInt32();b.BaseStream.Position=pe+24+56;return actualTimestamp==timestamp&&b.ReadUInt32()==imageSize;}}catch{return false;}
  }
- const uint Steam102Timestamp=0x6AF3D2BA, Steam102ImageSize=0x215F4000;
+ const uint SteamCurrentTimestamp=0x6B0FA083, SteamCurrentImageSize=0x217A4000;
  public static bool IsTestedGame(string root) {
-  return MatchesGameImage(root,Steam102Timestamp,Steam102ImageSize);
+  return MatchesGameImage(root,SteamCurrentTimestamp,SteamCurrentImageSize);
  }
  static bool RequiresSharedCampaignProvider(string root) {
-  return MatchesGameImage(root,Steam102Timestamp,Steam102ImageSize);
+  return MatchesGameImage(root,SteamCurrentTimestamp,SteamCurrentImageSize) || MatchesGameImage(root,0x6AF3D2BA,0x215F4000);
  }
  const string SharedCampaignRequired="Korean campaign subtitles on this game build require a compatible IoStoreLoaderMod. Enable it, then rerun Setup. Mouse and Screen can be installed separately.";
  public static string DetectGame() { string[] roots={@"E:\SteamLibrary\steamapps\common\ACE COMBAT 8",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),@"Steam\steamapps\common\ACE COMBAT 8")}; foreach(var p in roots) if(File.Exists(Path.Combine(p,"start_protected_game.exe"))) return p; try { var k=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam"); string steam=k==null?null:k.GetValue("SteamPath") as string; if(steam!=null) { string vdf=Path.Combine(steam,"steamapps","libraryfolders.vdf"); if(File.Exists(vdf)) foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vdf),"\"path\"\\s+\"([^\"]+)\"")) { string p=Path.Combine(m.Groups[1].Value.Replace("\\\\","\\"),@"steamapps\common\ACE COMBAT 8"); if(File.Exists(Path.Combine(p,"start_protected_game.exe"))) return p; } } } catch {} return ""; }

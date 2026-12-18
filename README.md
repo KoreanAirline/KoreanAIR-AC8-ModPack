@@ -4,6 +4,14 @@
 
 **Installation: [한국어 설치·설정 안내](INSTALL_KOR.md) · [English installation guide](INSTALL_ENG.md)**
 
+## Changes — 3.1 (build 2026121801)
+
+- Updated mouse flight, automatic Expert controls, cinematic head-look and multi-monitor support for Steam build 27079173.
+
+## 변경 내용 — 3.1 (빌드 2026121801)
+
+- Steam 빌드 27079173에 맞춰 마우스 조종, Expert 자동 적용, 시네마틱 시점과 화면 확장 기능을 수정했습니다.
+
 ## Features
 
 Here's what this mod offers:

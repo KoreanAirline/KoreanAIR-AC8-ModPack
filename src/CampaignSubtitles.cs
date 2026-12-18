@@ -59,6 +59,14 @@ public static class CampaignSubtitles {
   new Entry(38103040,474816,6,"81a37cdab47aa4c177cfde1fe13ba224faa8401336dbce7fdfedb20b3333f12a","06f477b9288f00266521d8fa6cde9cef109fbe251beb6e552204a42f5b3a2b16","2eba9e18d8735798021077682076778387cbe9bd"),
   new Entry(36382720,180205,0,"0fa9b18c4893c114aec44f3579662d1d9b8c4f05e49a40e24d8b9a2fc621a15e","438e1c2f73dd212c988f7b5a224511cbe285eccb646298c6c4e78f6e0925f4cf","94e693fcda6083e4ac1acc5d5c4e4aff57ed9509"),
   46923,45073);
+ static readonly StockBuild Stock27079173=new StockBuild(new Archive[]{
+  new Archive("pakchunk0-Windows.pak",10159496641L,10154721268L,1929488,"13b7e71015bc4bebe45d48ddb13aeb430c5f7089466525555ee4691500c5b14b","d5a58d96eb57ad7b5f71de2067c64283368bb3a9d8d4b79aff48617c0d24ba90"),
+  new Archive("pakchunk10-Windows.pak",11206933387L,11206201934L,702400,"3fd64188a5f69622c1ba04f71aaad947430644a50a2ccc90a5210c4173ae3093","09a586a42343a9d9979cafb96794dd27aa6047bd4db0d32bbb269f140bc99fc4"),
+  new Archive("pakchunk20-Windows.pak",21597956392L,21596562331L,1376224,"34d70ae576d179ed5f40673634f02fe720a5ffb99fd44cad3c382d4abe80a4d3","bee5031169e1623079ebb13be278ea0b5116c59fc761c712b9aba5ca168ff801")},
+  new Entry(35407872,487671,1,"5e86482ab1d1e34a478b4d2134c4a931e370d8849d62d23b39b8669f26057a9f","50a7e43c9000f5adf3376d84902e16a3ede005b121f9841373cfb62117fab943","b6197bdfd9f08f59f6403819fce8c14e7f99e9d3"),
+  new Entry(38117376,476482,6,"8cae026cddfd4c33c8a159cfcd6f7df325ba9dca1e1a9f0994d4225a8d050d9a","fb9e621a9bf34a1dc04b9df12e905e6891e8b7a3aeb8185135e568efd6f411eb","e2557f3d87de67fee8a4ed70d3a7345126645b04"),
+  new Entry(36390912,181342,0,"43a0d0e2cc07265bf87e2f940a3b577b4379771e79cc09fef47fb34eaeaeffae","25b8064b71afcc434ef0b283eefd93f62d5164c72800c473c99ec7e14a391a1f","d4841361d11901a2d5be9b6b7ead0a341f8041c8"),
+  47249,45399);
  static void Need(bool condition,string message){if(!condition)throw new InvalidDataException(message);}
  static string Hex(byte[] bytes){return BitConverter.ToString(bytes).Replace("-","").ToLowerInvariant();}
  static string Hash(byte[] bytes){using(var h=SHA256.Create())return Hex(h.ComputeHash(bytes));}
@@ -80,7 +88,7 @@ public static class CampaignSubtitles {
     Need(found.Contains(name),"Unrecognized official archive set; using original subtitles.");
     streams[i]=new FileStream(Path.Combine(folder,name),FileMode.Open,FileAccess.Read,FileShare.Read);
    }
-   profile=streams[0].Length==DecemberStock.Archives[0].Length?DecemberStock:NovemberStock;
+   profile=streams[0].Length==Stock27079173.Archives[0].Length?Stock27079173:streams[0].Length==DecemberStock.Archives[0].Length?DecemberStock:NovemberStock;
    for(int i=0;i<streams.Length;i++)VerifyArchive(streams[i],profile.Archives[i]);
    return streams;
   }
