@@ -67,6 +67,12 @@ public static class CampaignSubtitles {
   new Entry(38117376,476482,6,"8cae026cddfd4c33c8a159cfcd6f7df325ba9dca1e1a9f0994d4225a8d050d9a","fb9e621a9bf34a1dc04b9df12e905e6891e8b7a3aeb8185135e568efd6f411eb","e2557f3d87de67fee8a4ed70d3a7345126645b04"),
   new Entry(36390912,181342,0,"43a0d0e2cc07265bf87e2f940a3b577b4379771e79cc09fef47fb34eaeaeffae","25b8064b71afcc434ef0b283eefd93f62d5164c72800c473c99ec7e14a391a1f","d4841361d11901a2d5be9b6b7ead0a341f8041c8"),
   47249,45399);
+ // The new primary index is 16 bytes larger. The other two archives and all
+ // three campaign tables match the previous build byte for byte.
+ static readonly StockBuild Stock27524536=new StockBuild(new Archive[]{
+  new Archive("pakchunk0-Windows.pak",10159496657L,10154721268L,1929504,"98fb6371e215f737bca3997bd2b7d61bafac658bddbd613087993dbfa6e4344e","d92bf9b6656fc42de47fe7e7f5dc7a494a5632a38b0fa67bacaeef9e54a175dc"),
+  Stock27079173.Archives[1],Stock27079173.Archives[2]},
+  Stock27079173.English,Stock27079173.Korean,Stock27079173.Keys,Stock27079173.Strings,Stock27079173.KeyCount);
  static void Need(bool condition,string message){if(!condition)throw new InvalidDataException(message);}
  static string Hex(byte[] bytes){return BitConverter.ToString(bytes).Replace("-","").ToLowerInvariant();}
  static string Hash(byte[] bytes){using(var h=SHA256.Create())return Hex(h.ComputeHash(bytes));}
@@ -88,7 +94,9 @@ public static class CampaignSubtitles {
     Need(found.Contains(name),"Unrecognized official archive set; using original subtitles.");
     streams[i]=new FileStream(Path.Combine(folder,name),FileMode.Open,FileAccess.Read,FileShare.Read);
    }
-   profile=streams[0].Length==Stock27079173.Archives[0].Length?Stock27079173:streams[0].Length==DecemberStock.Archives[0].Length?DecemberStock:NovemberStock;
+   profile=streams[0].Length==Stock27524536.Archives[0].Length?Stock27524536:
+           streams[0].Length==Stock27079173.Archives[0].Length?Stock27079173:
+           streams[0].Length==DecemberStock.Archives[0].Length?DecemberStock:NovemberStock;
    for(int i=0;i<streams.Length;i++)VerifyArchive(streams[i],profile.Archives[i]);
    return streams;
   }

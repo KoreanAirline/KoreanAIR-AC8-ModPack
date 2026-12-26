@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 
 [assembly:System.Reflection.AssemblyVersion("3.1.0.0")]
 [assembly:System.Reflection.AssemblyFileVersion("3.1.0.0")]
-[assembly:System.Reflection.AssemblyInformationalVersion("3.1+b2026121801")]
+[assembly:System.Reflection.AssemblyInformationalVersion("3.1+b2026122601")]
 [assembly:System.Reflection.AssemblyProduct("KoreanAIR AC8 Mod Pack")]
 
 namespace KoreanAIR {
@@ -69,7 +69,7 @@ public sealed class PackWriteException : IOException {
 }
 public static class Core {
  public const string Brand="KoreanAIR_AC8_ModPack_3.1";
- public const long ReleaseBuild=2026121801;
+ public const long ReleaseBuild=2026122601;
  public const string Folder="KoreanAIR_AC8_ModPack";
  public const string Mod="Game/Binaries/Win64/UE4SS/Mods/AC8MouseAim/";
  public const string CampaignLoader="Game/Binaries/Win64/dinput8.dll";
@@ -195,12 +195,12 @@ public static class Core {
  static bool MatchesGameImage(string root,uint timestamp,uint imageSize) {
   try{VerifyGame(root);using(var b=new BinaryReader(File.OpenRead(Safe(root,"Game/Binaries/Win64/AceCombat8.exe")))){b.BaseStream.Position=0x3C;int pe=b.ReadInt32();b.BaseStream.Position=pe+8;uint actualTimestamp=b.ReadUInt32();b.BaseStream.Position=pe+24+56;return actualTimestamp==timestamp&&b.ReadUInt32()==imageSize;}}catch{return false;}
  }
- const uint SteamCurrentTimestamp=0x6B0FA083, SteamCurrentImageSize=0x217A4000;
+ const uint SteamCurrentTimestamp=0x6B25F8F8, SteamCurrentImageSize=0x2047F000;
  public static bool IsTestedGame(string root) {
   return MatchesGameImage(root,SteamCurrentTimestamp,SteamCurrentImageSize);
  }
  static bool RequiresSharedCampaignProvider(string root) {
-  return MatchesGameImage(root,SteamCurrentTimestamp,SteamCurrentImageSize) || MatchesGameImage(root,0x6AF3D2BA,0x215F4000);
+  return MatchesGameImage(root,SteamCurrentTimestamp,SteamCurrentImageSize) || MatchesGameImage(root,0x6B0FA083,0x217A4000) || MatchesGameImage(root,0x6AF3D2BA,0x215F4000);
  }
  const string SharedCampaignRequired="Korean campaign subtitles on this game build require a compatible IoStoreLoaderMod. Enable it, then rerun Setup. Mouse and Screen can be installed separately.";
  public static string DetectGame() { string[] roots={@"E:\SteamLibrary\steamapps\common\ACE COMBAT 8",Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),@"Steam\steamapps\common\ACE COMBAT 8")}; foreach(var p in roots) if(File.Exists(Path.Combine(p,"start_protected_game.exe"))) return p; try { var k=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam"); string steam=k==null?null:k.GetValue("SteamPath") as string; if(steam!=null) { string vdf=Path.Combine(steam,"steamapps","libraryfolders.vdf"); if(File.Exists(vdf)) foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vdf),"\"path\"\\s+\"([^\"]+)\"")) { string p=Path.Combine(m.Groups[1].Value.Replace("\\\\","\\"),@"steamapps\common\ACE COMBAT 8"); if(File.Exists(Path.Combine(p,"start_protected_game.exe"))) return p; } } } catch {} return ""; }
@@ -275,12 +275,12 @@ public static class Core {
   bool parked=before.suspended;
   try {
    if(parked)SuspendCore(root,false);
-   InstallCore(root,before.campaign,before.mouse,before.display,payload,installer);
+   InstallCore(root,before.campaign,before.mouse,before.display,payload,installer,true);
   } finally {
    if(parked){var current=ReadState(root);if(current!=null&&!current.suspended)SuspendCore(root,true);}
   }
  })); }
- static void InstallCore(string root,bool cp,bool mouse,bool display,Stream payload,string installer) {
+ static void InstallCore(string root,bool cp,bool mouse,bool display,Stream payload,string installer,bool preserveDisabledScript=false) {
   root=Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar); VerifyGame(root); if(Running(root)) throw new Exception("Close ACE COMBAT 8 before changing installed modules."); if(!cp&&!mouse&&!display) { Uninstall(root); return; }
   State old=ReadState(root); if(old!=null&&old.suspended) throw new Exception("Resume the installed modules before updating them.");
   var hotas=InspectHotas(root);if(mouse&&hotas.InputEnabled)throw new Exception(HotasMouseConflict);
@@ -323,7 +323,16 @@ public static class Core {
    string packSection="";var retained=new List<string>();foreach(string line in packLines){string trimmed=line.Trim();if(trimmed.StartsWith("[")&&trimmed.EndsWith("]"))packSection=trimmed.Substring(1,trimmed.Length-2);if(!packSection.Equals("modules",StringComparison.OrdinalIgnoreCase))retained.Add(line);}
    mutable.Add(Mod+"pack.ini");
    wanted[Mod+"pack.ini"]=Encoding.UTF8.GetBytes("[modules]\r\nmouseFlight="+(mouse?"1":"0")+"\r\ndisplay="+(display?"1":"0")+"\r\nsubtitles=1\r\n"+String.Join("\r\n",retained)+"\r\n");
-   string mods=Safe(root,"Game/Binaries/Win64/UE4SS/Mods/mods.txt"); string lines=File.Exists(mods)?File.ReadAllText(mods):""; lines=String.Join("\r\n",lines.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).Where(x=>!System.Text.RegularExpressions.Regex.IsMatch(x,@"^\s*AC8MouseAim\s*:",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray()); wanted["Game/Binaries/Win64/UE4SS/Mods/mods.txt"]=Encoding.UTF8.GetBytes(lines+"\r\nAC8MouseAim : 1\r\n"); mutable.Add("Game/Binaries/Win64/UE4SS/Mods/mods.txt");
+   const string listPath="Game/Binaries/Win64/UE4SS/Mods/mods.txt";
+   string mods=Safe(root,listPath);string[] rows=File.Exists(mods)?File.ReadAllLines(mods):new string[0];
+   // Only an explicit Setup run should reactivate an entry the user disabled.
+   if(preserveDisabledScript&&rows.Any(x=>System.Text.RegularExpressions.Regex.IsMatch(x,@"^\s*AC8MouseAim\s*:\s*0\s*(?:[;#].*)?$",System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
+    wanted[listPath]=File.ReadAllBytes(mods);
+   else {
+    string lines=String.Join("\r\n",rows.Where(x=>x.Length>0&&!System.Text.RegularExpressions.Regex.IsMatch(x,@"^\s*AC8MouseAim\s*:",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToArray());
+    wanted[listPath]=Encoding.UTF8.GetBytes(lines+"\r\nAC8MouseAim : 1\r\n");
+   }
+   mutable.Add(listPath);
   }
   var oldFiles=(old==null?new List<FileState>():old.files).ToDictionary(x=>x.path,StringComparer.OrdinalIgnoreCase);
   if(next.campaignProvider==SharedLoader.Provider) {
@@ -374,16 +383,52 @@ public static class Core {
    foreach(var p in manifest.legacy.Keys) { if(wanted.ContainsKey(p)||oldFiles.ContainsKey(p)||(!cp&&String.Equals(p,CampaignLoader,StringComparison.OrdinalIgnoreCase))||(next.sharedRuntime&&new[]{"Game/Binaries/Win64/dwmapi.dll","Game/Binaries/Win64/UE4SS/UE4SS.dll","Game/Binaries/Win64/UE4SS/UE4SS-settings.ini"}.Contains(p,StringComparer.OrdinalIgnoreCase))) continue; string t=Safe(root,p); if(File.Exists(t)&&HashFile(t)==manifest.legacy[p]) { capture(p); Atomic(Safe(backup,"legacy/"+p),File.ReadAllBytes(t)); File.Delete(t); } }
    capture(Folder+"/installed.json"); Text(Safe(root,Folder+"/installed.json"),Json.Serialize(next));
   } catch(Exception ex) { Rollback(root,journal.Reverse(),ex);throw; }
+  // A prior removal started from the installed Setup can leave its locked
+  // image behind. Only clean up the exact image we just installed.
+  try {
+   var setup=next.files.FirstOrDefault(f=>f.path==Folder+"/Setup.exe");
+   if(setup!=null) {
+    string previous=Safe(root,Folder+"/Setup."+setup.hash+".bak");
+    if(File.Exists(previous)&&HashFile(previous)==setup.hash)File.Delete(previous);
+   }
+  } catch(IOException){} catch(UnauthorizedAccessException){}
   Prune(root); 
  }
  static void Restore(string root,State s,FileState f) { string p=Safe(root,f.path); if(f.path=="Game/Binaries/Win64/UE4SS/Mods/mods.txt") { string current=File.Exists(p)?File.ReadAllText(p):"";var lines=current.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).Where(x=>!System.Text.RegularExpressions.Regex.IsMatch(x,@"^\s*AC8MouseAim\s*:",System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToList(); if(f.original!=null) { string b=Safe(s.backup,f.original); if(!File.Exists(b)) throw new Exception("Original-file backup is missing: "+f.path); lines.AddRange(File.ReadAllLines(b).Where(x=>System.Text.RegularExpressions.Regex.IsMatch(x,@"^\s*AC8MouseAim\s*:",System.Text.RegularExpressions.RegexOptions.IgnoreCase))); } if(lines.Count>0)Text(p,String.Join("\r\n",lines)+"\r\n");else if(File.Exists(p))File.Delete(p);return; } if(f.original!=null) { string b=Safe(s.backup,f.original); if(!File.Exists(b)) throw new Exception("Original-file backup is missing: "+f.path); Atomic(p,File.ReadAllBytes(b)); } else if(File.Exists(p)) File.Delete(p); }
  public static void Uninstall(string root) { Locked(root,()=>FgLocked(()=>UninstallCore(root))); }
  static void UninstallCore(string root) {
-  if(Running(root)) throw new Exception("Close ACE COMBAT 8 before removing modules."); var s=ReadState(root); if(s==null)return;if(s.suspended)Suspend(root,false);s=ReadState(root);
+  if(Running(root)) throw new Exception("Close ACE COMBAT 8 before removing modules."); var s=ReadState(root); if(s==null)return;
+  if(!s.suspended){UninstallActiveCore(root,s);return;}
+  // The removal journal starts after resume. Restore the parked state too if
+  // an ownership check, a file operation or a rollback fails.
+  SuspendManagedCore(root,false);
+  try { UninstallActiveCore(root,ReadState(root)); }
+  catch(Exception ex) {
+   try { SuspendManagedCore(root,true); }
+   catch(Exception rollback) {throw new AggregateException("The mod pack could not be disabled again after removal failed.",ex,rollback);}
+   throw;
+  }
+ }
+ static void UninstallActiveCore(string root,State s) {
   foreach(var f in s.files) { if(File.Exists(Safe(root,f.path))&&!f.mutable&&HashFile(Safe(root,f.path))!=f.hash) throw new Exception("A changed file has been preserved. Remove it manually or restore the installed version: "+f.path); if(f.original!=null&&!File.Exists(Safe(s.backup,f.original)))throw new Exception("Original-file backup is missing: "+f.path); }
   var journal=new Dictionary<string,byte[]>(StringComparer.OrdinalIgnoreCase);foreach(var f in s.files){string p=Safe(root,f.path);journal[f.path]=File.Exists(p)?File.ReadAllBytes(p):null;}journal[Folder+"/installed.json"]=File.ReadAllBytes(Safe(root,Folder+"/installed.json"));
-  ValidateFrameGeneration(root,s);var fg=FgPlan(root,s,null,true,true);
-  try{fg.Apply();foreach(var f in s.files)Restore(root,s,f);File.Delete(Safe(root,Folder+"/installed.json"));}catch(Exception ex){try{fg.Undo();}catch(Exception rollback){ex=new AggregateException("Frame generation settings could not be fully restored.",ex,rollback);}Rollback(root,journal,ex);throw;}Prune(root);
+  ValidateFrameGeneration(root,s);var fg=s.frameGeneration==null?null:FgPlan(root,s,null,true,true);
+  try {
+   if(fg!=null)fg.Apply();
+   string running=Assembly.GetExecutingAssembly().Location;
+   var self=s.files.FirstOrDefault(f=>f.path==Folder+"/Setup.exe"&&String.Equals(Safe(root,f.path),running,StringComparison.OrdinalIgnoreCase));
+   foreach(var f in s.files)if(f!=self)Restore(root,s,f);
+   if(self!=null) {
+    // Windows locks the installed Setup image until the UI closes. Rename
+    // it on the same volume last, never spawning another executable.
+    if(self.mutable||HashFile(running)!=self.hash)throw new IOException("Installation verification failed: "+self.path);
+    string previous=Safe(root,Folder+"/Setup."+self.hash+".bak");
+    if(File.Exists(previous)&&HashFile(previous)==self.hash)File.Delete(previous);
+    File.Move(running,previous);
+    Restore(root,s,self);
+   }
+   File.Delete(Safe(root,Folder+"/installed.json"));
+  }catch(Exception ex){try{if(fg!=null)fg.Undo();}catch(Exception rollback){ex=new AggregateException("Frame generation settings could not be fully restored.",ex,rollback);}Rollback(root,journal,ex);throw;}Prune(root);
  }
  public static void Suspend(string root,bool off) { Locked(root,()=>SuspendCore(root,off)); }
  static void SuspendCore(string root,bool off) { FgLocked(()=>SuspendManagedCore(root,off)); }

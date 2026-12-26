@@ -24,7 +24,7 @@ These are two components of one Setup installation. Mouse flight and display fea
 5. Choose your features and select **Install / Update**. Korean translation is OFF by default for new installations.
 6. Open **`KoreanAIR_AC8_ModPack_3.1.exe` in the game folder**. Save your settings, then choose **Play → Play with selected mods** and approve the Windows administrator prompt using the same account. Keep Steam running and signed in.
 
-Mouse flight, screen and camera settings, and subtitle placement work without ACE8 Mod Loader. **For Korean campaign translation on game version Steam build 27079173, install and enable ACE8 Mod Loader 1.3.1 first.** Then switch on translation in KoreanAIR's **Subtitles** tab. Follow the loader setup steps below.
+Mouse flight, screen and camera settings, and subtitle placement work without ACE8 Mod Loader. **For Korean campaign translation on Steam build 27524536, install and enable ACE8 Mod Loader 1.3.1 first.** Then switch on translation in KoreanAIR's **Subtitles** tab. Follow the loader setup steps below.
 
 
 ## Installing alongside ACE8 Mod Launcher

@@ -189,8 +189,8 @@ public static class UpdateCore {
  }
  public static string CurrentReleaseNotes(bool korean) {
   return korean?
-   "Steam 빌드 27079173에 맞춰 마우스 조종, Expert 자동 적용, 시네마틱 시점과 화면 확장 기능을 수정했습니다.":
-   "Updated mouse flight, automatic Expert controls, cinematic head-look and multi-monitor support for Steam build 27079173.";
+   "Steam 빌드 27524536에서 캠페인 한국어 자막과 시네마틱 입력 판정을 수정했습니다. 확대 중 빠르게 마우스를 움직일 때의 감도 변화, 모니터 분리 후 화면 설정 저장 오류, 업데이트와 제거 중 비활성 설정이 풀리는 문제를 고쳤습니다.":
+   "Updated Korean campaign subtitles and cinematic input detection for Steam build 27524536. Fixed abrupt sensitivity changes during fast mouse movement while zoomed in, display settings after disconnecting a monitor, and disabled mods being re-enabled during updates or failed removal.";
  }
  public static UpdateManifest Parse(string json) {
   if(json==null||json.Length>65536)throw new InvalidDataException("Invalid update information.");

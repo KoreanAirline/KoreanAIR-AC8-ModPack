@@ -141,7 +141,7 @@ partial class Launcher : Form {
   var p=Tab("Controls","조종");if(!state.mouse){Paragraph(p,"Mouse flight is not installed. Add it in Installation.","마우스 조종이 설치되지 않았습니다. 설치 탭에서 추가하세요.");return;}
   Paragraph(p,"Mouse flight automatically uses Expert flight controls. No manual game-setting change is needed. This also applies when starting from ACE8 Mod Launcher in Modded mode. Screen & camera without Mouse flight keeps your original control mode.","마우스 비행 조종은 Expert 조작 방식을 자동으로 사용합니다. 게임 설정을 직접 바꿀 필요가 없으며, ACE8 Mod Launcher의 Modded 실행에도 적용됩니다. 마우스 조종 없이 화면·카메라만 사용하면 원래 조작 방식을 유지합니다.");
   var d=Core.ReadIni(Core.Config(root,"config.ini"),"control");
-  var sensitivity=Number(p,"sensitivity","Mouse steering sensitivity","마우스 조종 감도",Value(d,"sensitivity",0.01M),0.01M,0.2M,3,0.001M);
+  var sensitivity=Number(p,"sensitivity","Mouse steering sensitivity","마우스 조종 감도",Value(d,"sensitivity",0.10M),0.01M,0.2M,3,0.001M);
   var invertAimY=Check(p,"invertAimY","Invert mouse aim Y axis","마우스 조준 Y축 반전",Value(d,"invert_aim_y",0)==1);
   var look=Number(p,"lookSensitivity","Free look sensitivity","자유 시점 감도",Value(d,"look_sensitivity",0.03M),0.01M,0.2M,3,0.001M);
   var zoom=Core.ReadIni(Core.Config(root,"config.ini"),"zoom");
@@ -191,17 +191,45 @@ partial class Launcher : Form {
   var span=Check(p,"spanEnabled","Span across three monitors (no NVIDIA Surround)","모니터 3대에 화면 확장 (NVIDIA Surround 불필요)",Value(d,"span",0)!=0);
   DisplayTopology.Layout desktop=null;bool filling=false;
   Func<string[]> selection=()=>manual.Checked?selected:new string[3];
-  Action validate=()=>{if(desktop==null)return;var layout=DisplayTopology.Select(desktop.Monitors,selection(),bounds.Checked);span.Enabled=layout.CanSpan;geometry.Text=Geometry(layout);diagram.Monitors=desktop.Monitors;diagram.GameBounds=layout.CanSpan?(Rectangle?)layout.SpanBounds:null;bounds.Enabled=manual.Checked;var drawn=selection();if(!manual.Checked&&layout.CanSpan){drawn=new string[3];for(int role=0;role<3;++role){int x=layout.SpanBounds.Left+role*layout.SpanBounds.Width/3;var monitor=desktop.Monitors.FirstOrDefault(m=>m.Bounds.Left==x&&m.Bounds.Top==layout.SpanBounds.Top&&m.Bounds.Height==layout.SpanBounds.Height);drawn[role]=monitor==null?"":monitor.Device;}}diagram.Selection=drawn;diagram.Korean=ui.Language=="ko";diagram.Invalidate();for(int i=0;i<3;++i)combos[i].Enabled=manual.Checked;};
+  // Empty IDs in the INI mean automatic detection. An unfilled manual form
+  // must not silently turn that detection back on for preview or saving.
+  Func<DisplayTopology.Layout> currentLayout=()=>manual.Checked&&selected.All(String.IsNullOrEmpty)
+   ?new DisplayTopology.Layout{Monitors=desktop.Monitors,Reason="selected_monitor_missing"}
+   :DisplayTopology.Select(desktop.Monitors,selection(),bounds.Checked);
+  Action validate=()=>{
+   if(desktop==null)return;
+   var layout=currentLayout();
+   // Keep a saved span through a transient disconnect, but let the user turn
+   // it off to save single-display settings without losing the monitor IDs.
+   span.Enabled=layout.CanSpan||span.Checked;
+   geometry.Text=Geometry(layout);
+   if(!layout.CanSpan&&span.Checked)geometry.Text+="\n"+ui.T("Turn off three-monitor span to save single-display settings. Your monitor choices will be kept.","단일 화면 설정을 저장하려면 모니터 3대 확장을 끄세요. 선택한 모니터는 유지됩니다.");
+   diagram.Monitors=desktop.Monitors;diagram.GameBounds=layout.CanSpan?(Rectangle?)layout.SpanBounds:null;bounds.Enabled=manual.Checked;
+   var drawn=selection();
+   if(!manual.Checked&&layout.CanSpan){drawn=new string[3];for(int role=0;role<3;++role){int x=layout.SpanBounds.Left+role*layout.SpanBounds.Width/3;var monitor=desktop.Monitors.FirstOrDefault(m=>m.Bounds.Left==x&&m.Bounds.Top==layout.SpanBounds.Top&&m.Bounds.Height==layout.SpanBounds.Height);drawn[role]=monitor==null?"":monitor.Device;}}
+   diagram.Selection=drawn;diagram.Korean=ui.Language=="ko";diagram.Invalidate();for(int i=0;i<3;++i)combos[i].Enabled=manual.Checked;
+  };
   Action refresh=()=>{desktop=DisplayTopology.ReadPhysical();filling=true;for(int role=0;role<3;++role){var combo=combos[role];combo.Items.Clear();combo.Items.Add(new MonitorChoice("",ui.T("Select a display…","모니터 선택…")));for(int i=0;i<desktop.Monitors.Length;++i){var m=desktop.Monitors[i];combo.Items.Add(new MonitorChoice(m.Device,"#"+(i+1)+" · "+m.Bounds.Width+" × "+m.Bounds.Height+(m.Primary?ui.T(" · Windows main"," · Windows 주 모니터"):"")));}int index=0;for(int i=1;i<combo.Items.Count;++i)if(String.Equals(((MonitorChoice)combo.Items[i]).Device,selected[role],StringComparison.OrdinalIgnoreCase))index=i;if(index==0&&!String.IsNullOrEmpty(selected[role])){combo.Items.Add(new MonitorChoice(selected[role],ui.T("Disconnected: ","연결되지 않음: ")+selected[role]));index=combo.Items.Count-1;}combo.SelectedIndex=index;}filling=false;validate();};
   for(int role=0;role<3;++role){int r=role;combos[role].SelectedIndexChanged+=(sender,e)=>{if(!filling){var choice=combos[r].SelectedItem as MonitorChoice;selected[r]=choice==null?"":choice.Device;validate();}};}
-  manual.CheckedChanged+=(sender,e)=>validate();bounds.CheckedChanged+=(sender,e)=>validate();ui.OnChange(refresh);
+  manual.CheckedChanged+=(sender,e)=>validate();bounds.CheckedChanged+=(sender,e)=>validate();span.CheckedChanged+=(sender,e)=>validate();ui.OnChange(refresh);
   Button(Actions(p),"refreshDisplayDetection","Refresh monitor detection","모니터 다시 인식",()=>refresh());
   var fov=Number(p,"fov","FOV (16:9 reference)","시야각 FOV (16:9 기준)",Value(d,"fov",100),60,120,1,0.1M);
   var distance=Number(p,"cameraDistance","Chase camera distance","추적 카메라 거리",Value(d,"distance",3000),1500,6000,0,1);
   var height=Number(p,"cameraHeight","Chase camera height","추적 카메라 높이",Value(d,"height",600),0,1500,0,1);
   if(!state.mouse){distance.Enabled=height.Enabled=false;Paragraph(p,"Camera distance and height require Mouse flight.","카메라 거리·높이를 조절하려면 마우스 조종도 설치해야 합니다.");}
   Paragraph(p,"Enable screen & camera for automatic aspect correction in supported rendered scenes.\nFor one ultrawide display or NVIDIA Surround, leave triple span off and select its native\nresolution in the game's borderless/fullscreen mode. Save changes, then focus the game.","화면·카메라 설정을 켜면 지원하는 실시간 렌더링 장면의 비율을 자동 보정합니다.\n울트라와이드 모니터 1대나 NVIDIA Surround는 모니터 3대 확장을 끄고 게임의 테두리 없는 창 /\n전체 화면에서 기본 해상도를 선택하세요. 저장한 뒤 게임으로 돌아가면 적용됩니다.");
-  Button(Actions(p),"saveDisplay","Save screen & camera","화면·카메라 설정 저장",()=>{refresh();if(enable.Checked&&manual.Checked&&span.Checked&&!DisplayTopology.Select(desktop.Monitors,selection(),bounds.Checked).CanSpan){Status("Choose three connected displays. Enable the include-gaps option if their desktop edges differ.","연결된 서로 다른 모니터 3대를 선택하세요. 배치가 다르면 ‘간격·해상도 차이를 포함해 선택 영역으로 확장’을 켜세요.");return;}var values=new Dictionary<string,string>{{"enabled",enable.Checked?"1":"0"},{"span",span.Checked?"1":"0"},{"span_bounds",bounds.Checked?"1":"0"},{"fov",V(fov.Number)},{"distance",V(distance.Number)},{"height",V(height.Number)}};var names=selection();for(int i=0;i<3;++i)values[keys[i]]=names[i]??"";Core.WriteIni(Core.Config(root,"display.ini"),"display",values);Status("Screen & camera settings saved.","화면·카메라 설정을 저장했습니다.");});
+  Button(Actions(p),"saveDisplay","Save screen & camera","화면·카메라 설정 저장",()=>{
+   refresh();
+   // Allow disabling the entire feature with stored, disconnected devices.
+   // Never persist an armed manual span with empty IDs as an automatic one.
+   if(manual.Checked&&span.Checked&&(enable.Checked||selected.All(String.IsNullOrEmpty))&&!currentLayout().CanSpan){
+    Status("Choose three connected displays or turn off three-monitor span. For uneven edges, allow gaps and different screen sizes.","연결된 서로 다른 모니터 3대를 선택하거나 모니터 3대 확장을 끄세요. 배치가 다르면 ‘간격·해상도 차이를 포함해 선택 영역으로 확장’을 켜세요.");
+    return;
+   }
+   var values=new Dictionary<string,string>{{"enabled",enable.Checked?"1":"0"},{"span",span.Checked?"1":"0"},{"span_bounds",bounds.Checked?"1":"0"},{"fov",V(fov.Number)},{"distance",V(distance.Number)},{"height",V(height.Number)}};
+   var names=selection();for(int i=0;i<3;++i)values[keys[i]]=names[i]??"";
+   Core.WriteIni(Core.Config(root,"display.ini"),"display",values);Status("Screen & camera settings saved.","화면·카메라 설정을 저장했습니다.");
+  });
  }
  sealed class MonitorChoice{public string Device{get;private set;}public string Label{get;private set;}public MonitorChoice(string device,string label){Device=device;Label=label;}}
  void SubtitlesTab(){

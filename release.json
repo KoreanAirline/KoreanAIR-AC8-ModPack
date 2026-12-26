@@ -1,9 +1,9 @@
 {
   "version": "3.1",
-  "build": 2026121801,
+  "build": 2026122601,
   "repository": "KoreanAirline/KoreanAIR-AC8-ModPack",
   "change_type": "fix",
-  "steam_game_build": 27079173,
+  "steam_game_build": 27524536,
   "standalone_campaign_loader_build": 2026110602,
   "standalone_campaign_loader_version": "3.0"
 }

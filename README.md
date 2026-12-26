@@ -4,13 +4,19 @@
 
 **Installation: [한국어 설치·설정 안내](INSTALL_KOR.md) · [English installation guide](INSTALL_ENG.md)**
 
-## Changes — 3.1 (build 2026121801)
+## Changes — 3.1 (build 2026122601)
 
-- Updated mouse flight, automatic Expert controls, cinematic head-look and multi-monitor support for Steam build 27079173.
+- Updated Korean campaign subtitles and cinematic input detection for Steam build 27524536.
+- Fixed abrupt aim sensitivity changes during fast mouse movement while zoomed in. Missing sensitivity settings now use the same default in the launcher and in flight.
+- Three-monitor span can now be turned off after a display is disconnected. Saved display choices are retained.
+- Updates keep AC8MouseAim disabled if you switched it off. Fixed removal from the installed Setup and restored disabled state after failed removal.
 
-## 변경 내용 — 3.1 (빌드 2026121801)
+## 변경 내용 — 3.1 (빌드 2026122601)
 
-- Steam 빌드 27079173에 맞춰 마우스 조종, Expert 자동 적용, 시네마틱 시점과 화면 확장 기능을 수정했습니다.
+- Steam 빌드 27524536에 맞춰 캠페인 한국어 자막과 시네마틱 입력 판정을 수정했습니다.
+- 확대 중 마우스를 빠르게 움직이면 조준 감도가 급변하던 문제를 고쳤습니다. 감도 설정이 없는 경우 런처와 비행 중에 같은 기본값을 사용합니다.
+- 모니터를 분리한 뒤에도 기존 화면 선택을 유지한 채 3대 확장을 끄고 설정을 저장할 수 있습니다.
+- 업데이트 후에도 AC8MouseAim을 꺼 둔 상태가 유지됩니다. 설치 폴더의 Setup에서 제거가 실패하던 문제와 제거 도중 오류가 나면 모드가 다시 켜지던 문제를 고쳤습니다.
 
 ## Features
 

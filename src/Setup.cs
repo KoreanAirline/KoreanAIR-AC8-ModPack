@@ -110,6 +110,10 @@ class Setup : Form {
     using(var p=ReleasePayload.OpenPayload(Assembly.GetExecutingAssembly(),PayloadProgress,CancellationToken.None))Core.Install(root,cp,m,d,p,Assembly.GetExecutingAssembly().Location);
    }});
    Status(uninstall||!(cp||m||d)?"Removed":"Installation complete",uninstall||!(cp||m||d)?"제거를 완료했습니다.":"설치를 완료했습니다.");
+   if((uninstall||!(cp||m||d))&&String.Equals(Assembly.GetExecutingAssembly().Location,Core.Safe(root,Core.Folder+"/Setup.exe"),StringComparison.OrdinalIgnoreCase)) {
+    Dialog(ui.T("Removal complete.","제거를 완료했습니다."),MessageBoxIcon.Information);
+    BeginInvoke(new Action(Close));
+   }
    if(!uninstall&&(cp||m||d))Dialog(ui.T("Open "+Core.Brand+".exe in the game folder to play and change settings.","게임 폴더의 "+Core.Brand+".exe를 열어 게임을 실행하고 설정을 조절하세요."),MessageBoxIcon.Information);
   }catch(Exception ex){Status("Not completed","완료하지 못했습니다.");string log=Core.RecordInstallError(ex);Dialog(ui.Error(ex)+(log==null?"":"\n\n"+ui.T("Details: ","오류 기록: ")+log),MessageBoxIcon.Error);}
   finally{busy=false;foreach(Control c in new Control[]{path,browse,campaign,mouse,display,install,remove})c.Enabled=true;LoadState(false);}
